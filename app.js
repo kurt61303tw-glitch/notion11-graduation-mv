@@ -278,6 +278,12 @@ function renderWallColumns(freshId = null) {
     if (introMembersEl) introMembersEl.innerHTML = pillsHtml;
     if (introCntEl) introCntEl.textContent = `${members.length} 人`;
 
+    // 更新彈窗報到名單
+    const mRosterEl = document.getElementById(`mroster-members-${team}`);
+    const mRosterCnt = document.getElementById(`mroster-cnt-${team}`);
+    if (mRosterEl) mRosterEl.innerHTML = pillsHtml;
+    if (mRosterCnt) mRosterCnt.textContent = `${members.length} 人`;
+
     // 更新主舞台四直欄表頭成員名單與則數
     const colMembersEl = document.getElementById(`members-${team}`);
     const counter = document.getElementById(`count-${team}`);
@@ -313,6 +319,10 @@ function renderWallColumns(freshId = null) {
 
   const totalEl = document.getElementById('intro-total-online');
   if (totalEl) totalEl.textContent = `總計 ${totalOnline} 人已報到`;
+  const topCntEl = document.getElementById('top-roster-cnt');
+  if (topCntEl) topCntEl.textContent = String(totalOnline);
+  const modalTotalEl = document.getElementById('modal-roster-total');
+  if (modalTotalEl) modalTotalEl.textContent = `總計 ${totalOnline} 人`;
 }
 
 function formatNameAndId(rawName, rawId) {
@@ -631,16 +641,16 @@ function drawCanvas(now) {
   }
   ctx.restore();
 
-  // 藍金火焰光粒
+  // 柔和星光與冰藍光粒（無金黃色）
   flameParticles.forEach(p => {
     p.y -= p.vy;
     p.x += Math.sin(now * 0.0025 + p.phase) * 1.1;
     if (p.y < -15) { p.y = H + 15; p.x = Math.random() * W; }
-    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.4);
-    g.addColorStop(0, p.isGold ? 'rgba(253, 224, 71, 0.85)' : 'rgba(125, 211, 252, 0.85)');
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+    g.addColorStop(0, p.isGold ? 'rgba(224, 242, 254, 0.7)' : 'rgba(125, 211, 252, 0.72)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fill();
   });
 
   // 彩帶
@@ -933,6 +943,7 @@ document.getElementById('btn-open-mobile-test')?.addEventListener('click', () =>
   window.open(buildMobileUrl(document.getElementById('qr-url-input').value), '_blank');
 });
 
+document.getElementById('btn-roster')?.addEventListener('click', () => document.getElementById('modal-roster').classList.add('open'));
 document.getElementById('btn-write')?.addEventListener('click', () => document.getElementById('modal-write').classList.add('open'));
 document.getElementById('btn-gallery')?.addEventListener('click', () => document.getElementById('modal-gallery').classList.add('open'));
 document.getElementById('btn-lyrics')?.addEventListener('click', () => document.getElementById('modal-lyrics').classList.add('open'));

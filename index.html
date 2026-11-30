@@ -23,6 +23,7 @@
     </div>
     <div class="top-actions">
       <button class="mini-btn accent" id="btn-qr">📱 QR Code 掃碼加入</button>
+      <button class="mini-btn" id="btn-roster">👥 報到名單 (<span id="top-roster-cnt">0</span>)</button>
       <button class="mini-btn" id="btn-write">✍️ 現場留言</button>
       <button class="mini-btn" id="btn-edit-member" title="輸入錯誤可從這裡找自己的名字更改">✏️ 更改名字</button>
       <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
@@ -298,6 +299,34 @@
           </div>
         </div>
         <button class="play-btn" id="btn-save-member-edit" style="width:100%;padding:11px;">💾 確認更改並同步到大螢幕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 6：隨時查看誰已登入報到名單 -->
+  <div class="modal-backdrop" id="modal-roster">
+    <div class="modal-card" style="max-width:880px;">
+      <div class="modal-header">
+        <h2>👥 即時已報到登入名單（<span id="modal-roster-total">總計 0 人</span>）</h2>
+        <button class="mini-btn" data-close="modal-roster">✕ 關閉</button>
+      </div>
+      <div class="intro-roster-grid" id="modal-roster-grid">
+        <div class="roster-card">
+          <h4><span>🐷 1. 第一小隊（開運小豬）</span><span id="mroster-cnt-team1">0 人</span></h4>
+          <div class="col-members" style="max-height:220px;" id="mroster-members-team1"></div>
+        </div>
+        <div class="roster-card">
+          <h4><span>🐱 2. 第二小隊（龍捲貓）</span><span id="mroster-cnt-team2">0 人</span></h4>
+          <div class="col-members" style="max-height:220px;" id="mroster-members-team2"></div>
+        </div>
+        <div class="roster-card">
+          <h4><span>🌱 3. 第三小隊（皮克品敏）</span><span id="mroster-cnt-team3">0 人</span></h4>
+          <div class="col-members" style="max-height:220px;" id="mroster-members-team3"></div>
+        </div>
+        <div class="roster-card">
+          <h4><span>⚡ 4. 教學團隊（導師/助教）</span><span id="mroster-cnt-faculty">0 人</span></h4>
+          <div class="col-members" style="max-height:220px;" id="mroster-members-faculty"></div>
+        </div>
       </div>
     </div>
   </div>
