@@ -55,44 +55,55 @@ const CHARACTERS = [
 ];
 const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
-// 2. 完整歌詞時間軸
+// 2. 完整歌詞時間軸（經 5 段原音檔逐段精準校準，總長 229.07s = 03:49）
 const LYRICS = [
-  { t: 0.0,   end: 11.2,  text: '♪ 2026.10.22 — 2026.12.01・第 11 屆 Notion 訓練營 ♪' },
-  { t: 11.3,  end: 15.6,  text: '我們都曾有過 面對空白的沉重' },
-  { t: 15.6,  end: 19.9,  text: '關聯迷路的痛 思路寫到頭痛' },
-  { t: 19.9,  end: 24.3,  text: '還好有雷蒙點亮 思考需求的脈絡' },
-  { t: 24.3,  end: 28.4,  text: '看見網狀學習 啟動下一個夢' },
-  { t: 28.4,  end: 32.8,  text: '也知道 柚子每～天～守候' },
-  { t: 32.8,  end: 37.2,  text: '早安和金句 不曾停止溫柔' },
-  { t: 37.2,  end: 41.6,  text: '小精靈 登記礦礦的雙手' },
-  { t: 41.6,  end: 46.2,  text: '暖心陪伴著 旅程的每個角落' },
-  { t: 46.2,  end: 48.6,  text: '我在島上漂流' },
-  { t: 48.6,  end: 51.8,  text: '無助的時候是凱拉衝來救我' },
-  { t: 51.8,  end: 54.6,  text: 'D.K. 耐心解惑' },
-  { t: 54.6,  end: 57.6,  text: '講評裡點亮迭代靈感' },
-  { t: 57.6,  end: 61.5,  text: '維尼熊深夜救援 繳交卡關的沉重' },
-  { t: 61.5,  end: 66.2,  text: '履歷回饋溫柔 接住無助的心' },
-  { t: 66.2,  end: 94.0,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
-  { t: 94.0,  end: 98.4,  text: '當我們一起走過 第二小隊的時候' },
-  { t: 98.4,  end: 102.8, text: '晉博細緻評語 給了前進的夢' },
-  { t: 102.8, end: 107.2, text: '一直到 喵喵果指出盲點' },
-  { t: 107.2, end: 112.0, text: '捲捲的批改 耐心伴我向前走' },
-  { t: 112.0, end: 115.0, text: '我在島上漂流' },
-  { t: 115.0, end: 119.2, text: '漂流的盡頭就是助教的寬容' },
-  { t: 119.2, end: 123.0, text: '你們眼底的溫柔' },
-  { t: 123.0, end: 127.5, text: '在想放棄時給了寄託' },
-  { t: 127.5, end: 151.5, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
-  { t: 151.5, end: 156.0, text: '過去種種優化的建議 乙放' },
-  { t: 156.0, end: 160.5, text: '木瓜冷笑話和作品分享' },
-  { t: 160.5, end: 165.0, text: '腰果幽默之中 陪我們走過' },
-  { t: 165.0, end: 169.5, text: '栗栗的溫柔 回饋照步調' },
-  { t: 169.5, end: 172.8, text: '我在島上漂流' },
-  { t: 172.8, end: 177.2, text: '漂流的盡頭 就是你們的寬容' },
-  { t: 177.2, end: 181.0, text: '你們 眼底的溫柔' },
-  { t: 181.0, end: 185.5, text: '也為我保留心的寄託' },
-  { t: 185.5, end: 194.0, text: '有多少苦痛有你和我一起度過 一起承受' },
-  { t: 194.0, end: 204.0, text: '有多少快樂有你和我一起享受 一起感動' },
-  { t: 204.0, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
+  { t: 0.0,   end: 13.5,  text: '♪ 2026.10.22 — 2026.12.01・第 11 屆 Notion 訓練營 ♪' },
+  // Verse 1
+  { t: 13.5,  end: 18.2,  text: '我們都曾有過 面對空白的沉重' },
+  { t: 18.2,  end: 22.8,  text: '關聯迷路的痛 思路寫到頭痛' },
+  { t: 22.8,  end: 27.4,  text: '還好有雷蒙點亮 思考需求的脈絡' },
+  { t: 27.4,  end: 32.0,  text: '看見網狀學習 啟動下一個夢' },
+  // Chorus 1
+  { t: 32.0,  end: 36.8,  text: '也知道 柚子每～天～守候' },
+  { t: 36.8,  end: 41.5,  text: '早安和金句 不曾停止溫柔' },
+  { t: 41.5,  end: 46.2,  text: '小精靈 登記礦礦的雙手' },
+  { t: 46.2,  end: 51.2,  text: '暖心陪伴著 旅程的每個角落' },
+  // Verse 2
+  { t: 51.2,  end: 54.0,  text: '我在島上漂流' },
+  { t: 54.0,  end: 57.5,  text: '無助的時候是凱拉衝來救我' },
+  { t: 57.5,  end: 60.5,  text: 'D.K. 耐心解惑' },
+  { t: 60.5,  end: 63.5,  text: '講評裡點亮迭代靈感' },
+  { t: 63.5,  end: 67.5,  text: '維尼熊深夜救援 繳交卡關的沉重' },
+  { t: 67.5,  end: 71.5,  text: '履歷回饋溫柔 接住無助的心' },
+  // Interlude 1
+  { t: 71.5,  end: 96.2,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
+  // Chorus 2
+  { t: 96.2,  end: 101.2, text: '當我們一起走過 第二小隊的時候' },
+  { t: 101.2, end: 106.2, text: '晉博細緻評語 給了前進的夢' },
+  { t: 106.2, end: 111.0, text: '一直到 喵喵果指出盲點' },
+  { t: 111.0, end: 115.8, text: '捲捲的批改 耐心伴我向前走' },
+  // Verse 3
+  { t: 115.8, end: 119.0, text: '我在島上漂流' },
+  { t: 119.0, end: 123.5, text: '漂流的盡頭就是助教的寬容' },
+  { t: 123.5, end: 127.5, text: '你們眼底的溫柔' },
+  { t: 127.5, end: 132.2, text: '在想放棄時給了寄託' },
+  // Interlude 2
+  { t: 132.2, end: 154.5, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
+  // Chorus 3
+  { t: 154.5, end: 159.5, text: '過去種種優化的建議 乙放' },
+  { t: 159.5, end: 164.5, text: '木瓜冷笑話和作品分享' },
+  { t: 164.5, end: 169.5, text: '腰果幽默之中 陪我們走過' },
+  { t: 169.5, end: 174.5, text: '栗栗的溫柔 回饋照步調' },
+  // Chorus 4
+  { t: 174.5, end: 177.8, text: '我在島上漂流' },
+  { t: 177.8, end: 182.2, text: '漂流的盡頭 就是你們的寬容' },
+  { t: 182.2, end: 186.2, text: '你們 眼底的溫柔' },
+  { t: 186.2, end: 190.5, text: '也為我保留心的寄託' },
+  // Outro
+  { t: 190.5, end: 200.2, text: '有多少苦痛有你和我一起度過 一起承受' },
+  { t: 200.2, end: 210.5, text: '有多少快樂有你和我一起享受 一起感動' },
+  // Finale
+  { t: 210.5, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
 ];
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
@@ -107,7 +118,7 @@ const SCENES = [
       </div>`).join('')}</div>`
   },
   {
-    id: 1, start: 11.3, num: 'SCENE 02', title: '雷蒙・點亮思考脈絡',
+    id: 1, start: 13.5, num: 'SCENE 02', title: '雷蒙・點亮思考脈絡',
     role: 'MENTOR', name: '雷蒙 Raymond',
     render: () => `<div style="display:flex;align-items:center;justify-content:center;gap:26px;">
       <div class="char-actor motion-slash">
@@ -120,7 +131,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 2, start: 28.4, num: 'SCENE 03', title: '柚子與小精靈的溫柔守候',
+    id: 2, start: 32.0, num: 'SCENE 03', title: '柚子與小精靈的溫柔守候',
     role: 'GUARDIANS', name: '柚子 & 小精靈',
     render: () => `<div style="display:flex;align-items:flex-end;justify-content:center;gap:32px;">
       <div class="char-actor motion-arc"><img class="spin-actor" data-char="yuzu" src="${CHAR_MAP.yuzu.poses[0]}" alt="柚子" /><div class="char-label">🍊 柚子</div></div>
@@ -128,7 +139,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 3, start: 46.2, num: 'SCENE 04', title: '第一小隊・開運小豬',
+    id: 3, start: 51.2, num: 'SCENE 04', title: '第一小隊・開運小豬',
     role: 'TEAM 01', name: '開運小豬',
     render: () => `<div class="char-actor motion-dash">
       <img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" alt="開運小豬" />
@@ -136,7 +147,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 4, start: 66.2, num: 'INTERLUDE 01', title: '三小隊 360° 旋轉派對秀',
+    id: 4, start: 71.5, num: 'INTERLUDE 01', title: '三小隊 360° 旋轉派對秀',
     role: 'ALL TEAMS', name: '歡樂 KTV 派對',
     render: () => `<div class="triptych-grid">
       <div class="triptych-panel motion-dash"><img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" /><div class="triptych-title">第一小隊・開運小豬</div></div>
@@ -145,7 +156,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 5, start: 94.0, num: 'SCENE 05', title: '第二小隊・龍捲貓',
+    id: 5, start: 96.2, num: 'SCENE 05', title: '第二小隊・龍捲貓',
     role: 'TEAM 02', name: '龍捲貓（捲毛）',
     render: () => `<div class="char-actor motion-vortex">
       <img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" />
@@ -153,7 +164,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 6, start: 112.0, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
+    id: 6, start: 115.8, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
     role: 'CLIMAX', name: '教學團隊致敬',
     render: () => `<div class="ensemble-stage">
       <div class="char-actor motion-slash"><img class="spin-actor" data-char="raymond" src="${CHAR_MAP.raymond.poses[0]}" /><div class="char-label">雷蒙</div></div>
@@ -162,7 +173,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 7, start: 127.5, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
+    id: 7, start: 132.2, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
     role: 'MEMORIES', name: '2026.10.22 — 12.01',
     render: () => {
       const cards = CHARACTERS.map(c => `<div class="polaroid-card"><img src="${c.raw}" /><div class="polaroid-cap">${c.name}</div></div>`).join('');
@@ -170,7 +181,7 @@ const SCENES = [
     }
   },
   {
-    id: 8, start: 151.5, num: 'SCENE 07', title: '第三小隊・皮克敏',
+    id: 8, start: 154.5, num: 'SCENE 07', title: '第三小隊・皮克敏',
     role: 'TEAM 03', name: '皮克敏',
     render: () => `<div class="char-actor motion-popup">
       <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克敏" />
@@ -178,7 +189,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 9, start: 169.5, num: 'SCENE 08', title: '全體畢業大合唱',
+    id: 9, start: 174.5, num: 'SCENE 08', title: '全體畢業大合唱',
     role: 'GRAND CHORUS', name: '一起承受・一起感動',
     render: () => `<div class="ensemble-stage">${CHARACTERS.map((c, i) => `
       <div class="char-actor ${c.motion}" style="animation-delay:${i * 0.08}s">
@@ -187,7 +198,7 @@ const SCENES = [
       </div>`).join('')}</div>`
   },
   {
-    id: 10, start: 204.0, num: 'FINALE', title: '結營不是終點・約定再相遇',
+    id: 10, start: 210.5, num: 'FINALE', title: '結營不是終點・約定再相遇',
     role: 'GRADUATION', name: '2026.12.01 畢業快樂',
     render: () => `<div class="finale-card">
       <h2 class="finale-headline">🎓 第 11 屆 Notion 訓練營・結營快樂！</h2>
@@ -358,6 +369,23 @@ function addIncomingMessage(msg, isFresh = true) {
   if (!msg) return;
   if (msg.type === 'rename') {
     applyMemberRename(msg.oldTeam, msg.oldName, msg.newTeam, msg.newName);
+    return;
+  }
+  if (msg.type === 'delete_msg' && msg.targetId) {
+    wallMessages = wallMessages.filter(m => m.id !== msg.targetId);
+    seenIds.add(msg.targetId);
+    saveMessagesToLocal();
+    renderWallColumns();
+    renderManagePanel();
+    return;
+  }
+  if (msg.type === 'delete_member' && msg.team && msg.name) {
+    if (checkedInMembers[msg.team]) {
+      checkedInMembers[msg.team] = checkedInMembers[msg.team].filter(n => n !== msg.name);
+    }
+    saveMessagesToLocal();
+    renderWallColumns();
+    renderManagePanel();
     return;
   }
   if (!msg.name) return;
@@ -941,6 +969,73 @@ document.getElementById('btn-copy-link')?.addEventListener('click', () => {
 });
 document.getElementById('btn-open-mobile-test')?.addEventListener('click', () => {
   window.open(buildMobileUrl(document.getElementById('qr-url-input').value), '_blank');
+});
+
+// ==========================================================================
+// 檔位切換與自由刪減管理面板
+// ==========================================================================
+function renderManagePanel() {
+  const slotEl = document.getElementById('manage-current-slot');
+  if (slotEl) slotEl.textContent = ROOM_ID;
+
+  document.querySelectorAll('.slot-btn').forEach(btn => {
+    btn.classList.toggle('accent', btn.dataset.slot === ROOM_ID);
+  });
+
+  const teamNames = { team1: '一隊', team2: '二隊', team3: '三隊', faculty: '教學團' };
+  const memBox = document.getElementById('manage-members-list');
+  if (memBox) {
+    const items = [];
+    ['team1', 'team2', 'team3', 'faculty'].forEach(t => {
+      (checkedInMembers[t] || []).forEach(n => items.push({ t, n }));
+    });
+    memBox.innerHTML = items.length === 0
+      ? '<span style="color:var(--text-muted);font-size:0.8rem;">目前無報到名單</span>'
+      : items.map(it => `
+          <button type="button" class="mini-btn del-mem-btn" data-team="${it.t}" data-name="${escapeHtml(it.n)}">
+            [${teamNames[it.t]}] ${escapeHtml(it.n)} ✕
+          </button>`).join('');
+    memBox.querySelectorAll('.del-mem-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const payload = { type: 'delete_member', team: btn.dataset.team, name: btn.dataset.name };
+        addIncomingMessage(payload, false);
+        if (bc) bc.postMessage({ type: 'wall_msg', payload });
+        try { await fetch(NTFY_BASE, { method: 'POST', body: JSON.stringify(payload) }); } catch {}
+      });
+    });
+  }
+
+  const msgBox = document.getElementById('manage-msgs-list');
+  if (msgBox) {
+    msgBox.innerHTML = wallMessages.length === 0
+      ? '<span style="color:var(--text-muted);font-size:0.8rem;">目前無留言</span>'
+      : wallMessages.map(m => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;background:rgba(255,255,255,0.05);border-radius:8px;font-size:0.82rem;">
+            <span><strong>[${teamNames[m.team]}] ${escapeHtml(m.name)}：</strong>${escapeHtml(m.text)}</span>
+            <button type="button" class="mini-btn del-msg-btn" data-id="${escapeHtml(m.id)}">✕ 刪除</button>
+          </div>`).join('');
+    msgBox.querySelectorAll('.del-msg-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const payload = { type: 'delete_msg', targetId: btn.dataset.id };
+        addIncomingMessage(payload, false);
+        if (bc) bc.postMessage({ type: 'wall_msg', payload });
+        try { await fetch(NTFY_BASE, { method: 'POST', body: JSON.stringify(payload) }); } catch {}
+      });
+    });
+  }
+}
+
+document.getElementById('btn-manage')?.addEventListener('click', () => {
+  renderManagePanel();
+  document.getElementById('modal-manage').classList.add('open');
+});
+
+document.querySelectorAll('.slot-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const newSlot = btn.dataset.slot;
+    const base = window.location.href.split('?')[0];
+    window.location.href = `${base}?room=${encodeURIComponent(newSlot)}`;
+  });
 });
 
 document.getElementById('btn-roster')?.addEventListener('click', () => document.getElementById('modal-roster').classList.add('open'));

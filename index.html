@@ -26,6 +26,7 @@
       <button class="mini-btn" id="btn-roster">👥 報到名單 (<span id="top-roster-cnt">0</span>)</button>
       <button class="mini-btn" id="btn-write">✍️ 現場留言</button>
       <button class="mini-btn" id="btn-edit-member" title="輸入錯誤可從這裡找自己的名字更改">✏️ 更改名字</button>
+      <button class="mini-btn" id="btn-manage" title="切換不同檔位或自由刪減名單與留言">🗂️ 檔位與刪減</button>
       <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
       <button class="mini-btn" id="btn-lyrics">🎤 歌詞</button>
       <button class="mini-btn" id="btn-fireworks">🎉 撒花</button>
@@ -327,6 +328,35 @@
           <h4><span>⚡ 4. 教學團隊（導師/助教）</span><span id="mroster-cnt-faculty">0 人</span></h4>
           <div class="col-members" style="max-height:220px;" id="mroster-members-faculty"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 7：檔位切換與自由刪減管理 -->
+  <div class="modal-backdrop" id="modal-manage">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-header">
+        <h2>🗂️ 場次檔位切換 ＆ 自由刪減管理</h2>
+        <button class="mini-btn" data-close="modal-manage">✕ 關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">1. 選擇場次檔位（不同檔位資料完全獨立，QR Code 會自動跟著切換）</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-wall">檔位 1：預設主場</button>
+          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-slot2">檔位 2：全新正式場</button>
+          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-slot3">檔位 3：彩排測試場</button>
+        </div>
+        <div style="font-size:0.78rem;color:#7dd3fc;">目前檔位代碼：<strong id="manage-current-slot"></strong></div>
+      </div>
+
+      <div class="form-field" style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">
+        <label class="form-label">2. 自由刪減「已報到人員」（點 ✕ 立即移除並同步）</label>
+        <div id="manage-members-list" style="max-height:140px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:rgba(255,255,255,0.04);border-radius:10px;"></div>
+      </div>
+
+      <div class="form-field" style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">
+        <label class="form-label">3. 自由刪減「四直欄留言」（點 ✕ 立即移除並同步，重新整理也不會再出現）</label>
+        <div id="manage-msgs-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(255,255,255,0.04);border-radius:10px;"></div>
       </div>
     </div>
   </div>
