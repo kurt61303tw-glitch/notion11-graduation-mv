@@ -24,6 +24,7 @@
     <div class="top-actions">
       <button class="mini-btn accent" id="btn-qr">📱 QR Code 掃碼加入</button>
       <button class="mini-btn" id="btn-write">✍️ 現場留言</button>
+      <button class="mini-btn" id="btn-edit-member" title="輸入錯誤可從這裡找自己的名字更改">✏️ 更改名字</button>
       <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
       <button class="mini-btn" id="btn-lyrics">🎤 歌詞</button>
       <button class="mini-btn" id="btn-fireworks">🎉 撒花</button>
@@ -222,8 +223,11 @@
         <button class="mini-btn" data-close="modal-write">✕ 關閉</button>
       </div>
       <div class="form-field">
-        <label class="form-label">1. 你的「姓名#學號」</label>
-        <input type="text" class="form-input" id="desk-name" placeholder="例如：雷蒙#000" maxlength="24" />
+        <label class="form-label">1. 請輸入你的「姓名」與「學號」（只要有輸入數字就給過）</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" class="form-input" id="desk-name" placeholder="姓名（例如：雷蒙，可不填）" maxlength="16" />
+          <input type="text" class="form-input" id="desk-id" placeholder="學號（例如：000）" maxlength="12" />
+        </div>
       </div>
       <div class="form-field">
         <label class="form-label">2. 選擇所屬組別（對應大螢幕四個直欄）</label>
@@ -264,17 +268,57 @@
     </div>
   </div>
 
+  <!-- 彈窗 5：右上角尋找自己的名字並更改資料 -->
+  <div class="modal-backdrop" id="modal-edit-member">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h2>✏️ 尋找名字並更改報到資料</h2>
+        <button class="mini-btn" data-close="modal-edit-member">✕ 關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">🔍 搜尋你的名字或學號</label>
+        <input type="text" class="form-input" id="edit-search-input" placeholder="輸入關鍵字（例如：雷蒙 或 000）..." />
+      </div>
+      <div id="edit-member-list" style="max-height:190px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding:10px;background:rgba(255,255,255,0.04);border-radius:12px;"></div>
+      <div id="edit-form-area" style="display:none;border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;">
+        <div class="form-field">
+          <label class="form-label">修改為新的「姓名」與「學號」（有數字就過）</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="text" class="form-input" id="edit-new-name" placeholder="姓名（例如：雷蒙）" maxlength="16" />
+            <input type="text" class="form-input" id="edit-new-id" placeholder="學號（例如：000）" maxlength="12" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">修改組別</label>
+          <div class="team-radio-grid" id="edit-team-grid">
+            <button type="button" class="team-opt active" data-team="team1">1. 🐷 第一小隊</button>
+            <button type="button" class="team-opt" data-team="team2">2. 🐱 第二小隊</button>
+            <button type="button" class="team-opt" data-team="team3">3. 🌱 第三小隊</button>
+            <button type="button" class="team-opt" data-team="faculty">4. ⚡ 教學團隊</button>
+          </div>
+        </div>
+        <button class="play-btn" id="btn-save-member-edit" style="width:100%;padding:11px;">💾 確認更改並同步到大螢幕</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 手機掃描 QR Code 專屬同步頁面 (?mode=mobile) -->
   <div id="mobile-join-view">
     <div class="mobile-card">
-      <div style="text-align:center;margin-bottom:16px;">
-        <span class="badge-party">🔥 歡樂 KTV 派對・同步留言</span>
-        <h2 style="margin-top:10px;font-size:1.35rem;">第 11 屆 Notion 訓練營畢業典禮</h2>
-        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">送出後即時同步登上大螢幕，由下往上爬升！</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span class="badge-party">🔥 歡樂 KTV 派對</span>
+        <button type="button" class="mini-btn" id="btn-mob-edit-member">✏️ 輸入錯了？點此改名字</button>
+      </div>
+      <div style="text-align:center;margin-bottom:14px;">
+        <h2 style="font-size:1.3rem;">第 11 屆 Notion 訓練營畢業典禮</h2>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">送出後即時同步登上大螢幕，由下往上爬升！</p>
       </div>
       <div class="form-field">
-        <label class="form-label">1. 請輸入你的「姓名#學號」</label>
-        <input type="text" class="form-input" id="mob-name" placeholder="例如：雷蒙#000" maxlength="24" />
+        <label class="form-label">1. 請輸入你的「姓名」與「學號」（只要有數字就過）</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" class="form-input" id="mob-name" placeholder="姓名（如：雷蒙，可不填）" maxlength="16" />
+          <input type="text" class="form-input" id="mob-id" placeholder="學號（例如：000）" maxlength="12" />
+        </div>
       </div>
       <div class="form-field">
         <label class="form-label">2. 請選擇你的組別（四選一）</label>

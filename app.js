@@ -315,8 +315,42 @@ function renderWallColumns(freshId = null) {
   if (totalEl) totalEl.textContent = `總計 ${totalOnline} 人已報到`;
 }
 
+function formatNameAndId(rawName, rawId) {
+  const n = String(rawName || '').trim();
+  const id = String(rawId || '').trim();
+  // 只要姓名或學號任一欄有輸入數字就給過！
+  if (!/\d/.test(n) && !/\d/.test(id)) return null;
+  if (n && id) return n.includes('#') ? n : `${n}#${id}`;
+  if (id) return `#${id}`;
+  return n;
+}
+
+function applyMemberRename(oldTeam, oldName, newTeam, newName) {
+  if (!oldName || !newName) return;
+  if (checkedInMembers[oldTeam]) {
+    checkedInMembers[oldTeam] = checkedInMembers[oldTeam].filter(x => x !== oldName);
+  }
+  if (!checkedInMembers[newTeam]) checkedInMembers[newTeam] = [];
+  if (!checkedInMembers[newTeam].includes(newName)) {
+    checkedInMembers[newTeam].push(newName);
+  }
+  wallMessages.forEach(m => {
+    if (m.team === oldTeam && m.name === oldName) {
+      m.team = newTeam;
+      m.name = newName;
+    }
+  });
+  saveMessagesToLocal();
+  renderWallColumns();
+}
+
 function addIncomingMessage(msg, isFresh = true) {
-  if (!msg || !msg.name) return;
+  if (!msg) return;
+  if (msg.type === 'rename') {
+    applyMemberRename(msg.oldTeam, msg.oldName, msg.newTeam, msg.newName);
+    return;
+  }
+  if (!msg.name) return;
   const team = ['team1', 'team2', 'team3', 'faculty'].includes(msg.team) ? msg.team : 'team1';
   registerMemberCheckin(team, msg.name);
 
@@ -374,9 +408,8 @@ async function publishMessage(team, name, text) {
 
 function connectCloudSync() {
   const statusEl = document.getElementById('sync-status');
-  if (IS_MOBILE_MODE || !statusEl) return;
 
-  // 先拉取最近 24 小時內的歷史留言，避免重新整理遺失
+  // 先拉取最近 24 小時內的歷史留言與報到名單（手機端也拉取，方便改名字）
   fetch(`${NTFY_BASE}/json?poll=1&since=24h`).then(r => r.text()).then(txt => {
     txt.split('\n').forEach(line => {
       if (!line.trim()) return;
@@ -388,6 +421,8 @@ function connectCloudSync() {
       } catch {}
     });
   }).catch(() => {});
+
+  if (IS_MOBILE_MODE || !statusEl) return;
 
   // 開啟即時 SSE 推播接收手機留言
   try {
@@ -682,16 +717,19 @@ function bindTeamRadio(gridId) {
 
 const getDeskTeam = bindTeamRadio('desk-team-grid');
 const getMobTeam = bindTeamRadio('mob-team-grid');
+const getEditTeam = bindTeamRadio('edit-team-grid');
 
 // 電腦端送出留言
 document.getElementById('btn-desk-submit')?.addEventListener('click', async () => {
   const nameEl = document.getElementById('desk-name');
+  const idEl = document.getElementById('desk-id');
   const msgEl = document.getElementById('desk-msg');
-  if (!nameEl.value.trim() || !msgEl.value.trim()) {
-    alert('請輸入你的名字與留言內容喔！');
+  const fullName = formatNameAndId(nameEl.value, idEl?.value);
+  if (!fullName || !msgEl.value.trim()) {
+    alert('請確認學號有輸入數字（例如：000），並填寫留言內容喔！');
     return;
   }
-  await publishMessage(getDeskTeam(), nameEl.value, msgEl.value);
+  await publishMessage(getDeskTeam(), fullName, msgEl.value);
   msgEl.value = '';
   document.getElementById('modal-write').classList.remove('open');
 });
@@ -699,34 +737,119 @@ document.getElementById('btn-desk-submit')?.addEventListener('click', async () =
 // 手機掃碼端：先報到登入按鈕 + 送出留言按鈕
 document.getElementById('btn-mob-checkin')?.addEventListener('click', async () => {
   const nameEl = document.getElementById('mob-name');
+  const idEl = document.getElementById('mob-id');
   const fb = document.getElementById('mob-feedback');
-  if (!nameEl.value.trim()) {
+  const fullName = formatNameAndId(nameEl.value, idEl?.value);
+  if (!fullName) {
     fb.style.color = '#fb7185';
-    fb.textContent = '請先輸入你的「姓名#學號」（例如：雷蒙#000）！';
+    fb.textContent = '請至少在學號欄位輸入數字（例如：000）喔！';
     return;
   }
   fb.style.color = '#7dd3fc';
   fb.textContent = '報到登入中…';
-  await publishEvent(getMobTeam(), nameEl.value, '', 'checkin');
+  await publishEvent(getMobTeam(), fullName, '', 'checkin');
   fb.style.color = '#6ee7b7';
-  fb.textContent = '✅ 報到成功！你的「姓名#學號」已經出現在大螢幕名單囉～';
+  fb.textContent = `✅ 報到成功！「${fullName}」已顯示在大螢幕名單中（若打錯可從右上角更改）`;
 });
 
 document.getElementById('btn-mob-submit')?.addEventListener('click', async () => {
   const nameEl = document.getElementById('mob-name');
+  const idEl = document.getElementById('mob-id');
   const msgEl = document.getElementById('mob-msg');
   const fb = document.getElementById('mob-feedback');
-  if (!nameEl.value.trim() || !msgEl.value.trim()) {
+  const fullName = formatNameAndId(nameEl.value, idEl?.value);
+  if (!fullName || !msgEl.value.trim()) {
     fb.style.color = '#fb7185';
-    fb.textContent = '請先填寫「姓名#學號」（例如：雷蒙#000）和想說的話喔！';
+    fb.textContent = '請確認學號有輸入數字（例如：000），並填寫想說的話喔！';
     return;
   }
   fb.style.color = '#7dd3fc';
   fb.textContent = '傳送同步中…';
-  await publishMessage(getMobTeam(), nameEl.value, msgEl.value);
+  await publishMessage(getMobTeam(), fullName, msgEl.value);
   msgEl.value = '';
   fb.style.color = '#6ee7b7';
   fb.textContent = '✅ 已同步登上大螢幕對應直欄！你可以繼續再留一則喔～';
+});
+
+// ==========================================================================
+// 右上角：尋找名字並更改報到資料
+// ==========================================================================
+let editingTarget = null;
+
+function renderEditMemberList(keyword = '') {
+  const box = document.getElementById('edit-member-list');
+  if (!box) return;
+  const kw = keyword.trim().toLowerCase();
+  const teamNames = { team1: '一隊', team2: '二隊', team3: '三隊', faculty: '教學團' };
+  const items = [];
+  ['team1', 'team2', 'team3', 'faculty'].forEach(team => {
+    (checkedInMembers[team] || []).forEach(name => {
+      if (!kw || name.toLowerCase().includes(kw)) {
+        items.push({ team, name });
+      }
+    });
+  });
+
+  if (items.length === 0) {
+    box.innerHTML = `<span style="color:var(--text-muted);font-size:0.84rem;">目前尚無符合的報到名單（請先報到或清除搜尋字）。</span>`;
+    return;
+  }
+
+  box.innerHTML = items.map(it => `
+    <button type="button" class="mini-btn edit-pick-btn" data-team="${it.team}" data-name="${escapeHtml(it.name)}">
+      [${teamNames[it.team]}] ${escapeHtml(it.name)}
+    </button>
+  `).join('');
+
+  box.querySelectorAll('.edit-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      editingTarget = { team: btn.dataset.team, name: btn.dataset.name };
+      const parts = editingTarget.name.split('#');
+      document.getElementById('edit-new-name').value = parts.length > 1 ? parts[0] : editingTarget.name;
+      document.getElementById('edit-new-id').value = parts.length > 1 ? parts[1] : '';
+      document.querySelectorAll('#edit-team-grid .team-opt').forEach(o => {
+        o.classList.toggle('active', o.dataset.team === editingTarget.team);
+      });
+      document.getElementById('edit-form-area').style.display = 'block';
+    });
+  });
+}
+
+function openEditMemberModal() {
+  editingTarget = null;
+  document.getElementById('edit-form-area').style.display = 'none';
+  document.getElementById('edit-search-input').value = '';
+  renderEditMemberList('');
+  document.getElementById('modal-edit-member').classList.add('open');
+}
+
+document.getElementById('btn-edit-member')?.addEventListener('click', openEditMemberModal);
+document.getElementById('btn-mob-edit-member')?.addEventListener('click', openEditMemberModal);
+document.getElementById('edit-search-input')?.addEventListener('input', e => renderEditMemberList(e.target.value));
+
+document.getElementById('btn-save-member-edit')?.addEventListener('click', async () => {
+  if (!editingTarget) return;
+  const newName = formatNameAndId(
+    document.getElementById('edit-new-name').value,
+    document.getElementById('edit-new-id').value
+  );
+  if (!newName) {
+    alert('學號請至少輸入數字（例如：000）喔！');
+    return;
+  }
+  const activeTeamBtn = document.querySelector('#edit-team-grid .team-opt.active');
+  const newTeam = activeTeamBtn ? activeTeamBtn.dataset.team : editingTarget.team;
+  const payload = {
+    type: 'rename',
+    oldTeam: editingTarget.team,
+    oldName: editingTarget.name,
+    newTeam,
+    newName
+  };
+  applyMemberRename(payload.oldTeam, payload.oldName, payload.newTeam, payload.newName);
+  if (bc) bc.postMessage({ type: 'wall_msg', payload });
+  try { await fetch(NTFY_BASE, { method: 'POST', body: JSON.stringify(payload) }); } catch {}
+  document.getElementById('modal-edit-member').classList.remove('open');
 });
 
 document.getElementById('btn-intro-update-qr')?.addEventListener('click', () => {
