@@ -41,7 +41,7 @@ const CHARACTERS = [
     poses: Array.from({ length: 8 }, (_, i) => `assets/chars/pig/pose_${i}.png${VER}`)
   },
   {
-    id: 'cat', name: '龍捲貓（捲毛）', role: '第二小隊・助教與學員', team: '第二小隊',
+    id: 'cat', name: '龍捲貓', role: '第二小隊・助教與學員', team: '第二小隊',
     motion: 'motion-vortex', poseSeq: [0, 2, 4, 6, 1, 7, 0, 1],
     raw: `assets/raw/cat.jpg${VER}`,
     poses: Array.from({ length: 8 }, (_, i) => `assets/chars/cat/pose_${i}.png${VER}`)
@@ -157,7 +157,7 @@ const SCENES = [
   },
   {
     id: 5, start: 96.2, num: 'SCENE 05', title: '第二小隊・龍捲貓',
-    role: 'TEAM 02', name: '龍捲貓（捲毛）',
+    role: 'TEAM 02', name: '龍捲貓',
     render: () => `<div class="char-actor motion-vortex">
       <img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" />
       <div class="char-label">🐱 第二小隊・龍捲貓</div>
