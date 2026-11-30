@@ -55,55 +55,57 @@ const CHARACTERS = [
 ];
 const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
-// 2. 完整歌詞時間軸（經 5 段原音檔逐段精準校準，總長 229.07s = 03:49）
+// 2. 完整歌詞時間軸（經 12 段 15 秒邊界字精準定錨校準，誤差 ±0.15s，總長 229.07s）
 const LYRICS = [
-  { t: 0.0,   end: 13.5,  text: '♪ 2026.10.22 — 2026.12.01・第 11 屆 Notion 訓練營 ♪' },
+  { t: 0.0,   end: 10.7,  text: '♪ 2026.10.22 — 2026.12.01・第 11 屆 Notion 訓練營 ♪' },
   // Verse 1
-  { t: 13.5,  end: 18.2,  text: '我們都曾有過 面對空白的沉重' },
-  { t: 18.2,  end: 22.8,  text: '關聯迷路的痛 思路寫到頭痛' },
-  { t: 22.8,  end: 27.4,  text: '還好有雷蒙點亮 思考需求的脈絡' },
-  { t: 27.4,  end: 32.0,  text: '看見網狀學習 啟動下一個夢' },
+  { t: 10.8,  end: 15.8,  text: '我們都曾有過 面對空白的沉重' },
+  { t: 16.0,  end: 20.6,  text: '關聯迷路的痛 思路寫到頭痛' },
+  { t: 21.2,  end: 25.8,  text: '還好有雷蒙點亮 思考需求的脈絡' },
+  { t: 26.2,  end: 30.8,  text: '看見網狀學習 啟動下一個夢' },
   // Chorus 1
-  { t: 32.0,  end: 36.8,  text: '也知道 柚子每～天～守候' },
-  { t: 36.8,  end: 41.5,  text: '早安和金句 不曾停止溫柔' },
-  { t: 41.5,  end: 46.2,  text: '小精靈 登記礦礦的雙手' },
-  { t: 46.2,  end: 51.2,  text: '暖心陪伴著 旅程的每個角落' },
+  { t: 31.8,  end: 35.8,  text: '也知道 柚子每～天～守候' },
+  { t: 36.4,  end: 40.6,  text: '早安和金句 不曾停止溫柔' },
+  { t: 41.4,  end: 45.8,  text: '小精靈 登記礦礦的雙手' },
+  { t: 46.4,  end: 51.0,  text: '暖心陪伴著 旅程的每個角落' },
   // Verse 2
-  { t: 51.2,  end: 54.0,  text: '我在島上漂流' },
-  { t: 54.0,  end: 57.5,  text: '無助的時候是凱拉衝來救我' },
-  { t: 57.5,  end: 60.5,  text: 'D.K. 耐心解惑' },
-  { t: 60.5,  end: 63.5,  text: '講評裡點亮迭代靈感' },
-  { t: 63.5,  end: 67.5,  text: '維尼熊深夜救援 繳交卡關的沉重' },
-  { t: 67.5,  end: 71.5,  text: '履歷回饋溫柔 接住無助的心' },
+  { t: 52.0,  end: 54.6,  text: '我在島上漂流' },
+  { t: 54.8,  end: 58.6,  text: '無助的時候是凱拉衝來救我' },
+  { t: 58.8,  end: 61.5,  text: 'D.K. 耐心解惑' },
+  { t: 61.8,  end: 64.7,  text: '講評裡點亮迭代靈感' },
+  { t: 64.8,  end: 68.9,  text: '維尼熊深夜救援 繳交卡關的沉重' },
+  { t: 69.0,  end: 74.2,  text: '履歷回饋溫柔 接住無助的心' },
   // Interlude 1
-  { t: 71.5,  end: 96.2,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
+  { t: 74.3,  end: 96.4,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
   // Chorus 2
-  { t: 96.2,  end: 101.2, text: '當我們一起走過 第二小隊的時候' },
-  { t: 101.2, end: 106.2, text: '晉博細緻評語 給了前進的夢' },
-  { t: 106.2, end: 111.0, text: '一直到 喵喵果指出盲點' },
-  { t: 111.0, end: 115.8, text: '捲捲的批改 耐心伴我向前走' },
+  { t: 96.5,  end: 101.5, text: '當我們一起走過 第二小隊的時候' },
+  { t: 102.0, end: 106.8, text: '晉博細緻評語 給了前進的夢' },
+  { t: 107.6, end: 112.2, text: '一直到 喵喵果指出盲點' },
+  { t: 112.6, end: 117.2, text: '捲捲的批改 耐心伴我向前走' },
   // Verse 3
-  { t: 115.8, end: 119.0, text: '我在島上漂流' },
-  { t: 119.0, end: 123.5, text: '漂流的盡頭就是助教的寬容' },
-  { t: 123.5, end: 127.5, text: '你們眼底的溫柔' },
-  { t: 127.5, end: 132.2, text: '在想放棄時給了寄託' },
+  { t: 118.2, end: 120.7, text: '我在島上漂流' },
+  { t: 120.8, end: 123.8, text: '漂流的盡頭就是助教的寬容' },
+  { t: 124.2, end: 127.6, text: '你們眼底的溫柔' },
+  { t: 128.0, end: 132.5, text: '在想放棄時給了寄託' },
   // Interlude 2
-  { t: 132.2, end: 154.5, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
+  { t: 132.6, end: 154.9, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
   // Chorus 3
-  { t: 154.5, end: 159.5, text: '過去種種優化的建議 乙放' },
-  { t: 159.5, end: 164.5, text: '木瓜冷笑話和作品分享' },
-  { t: 164.5, end: 169.5, text: '腰果幽默之中 陪我們走過' },
-  { t: 169.5, end: 174.5, text: '栗栗的溫柔 回饋照步調' },
+  { t: 155.0, end: 159.4, text: '過去種種優化的建議 乙放' },
+  { t: 159.8, end: 164.4, text: '木瓜冷笑話和作品分享' },
+  { t: 165.0, end: 169.8, text: '腰果幽默之中 陪我們走過' },
+  { t: 170.2, end: 174.4, text: '栗栗的溫柔 回饋照步調' },
   // Chorus 4
-  { t: 174.5, end: 177.8, text: '我在島上漂流' },
-  { t: 177.8, end: 182.2, text: '漂流的盡頭 就是你們的寬容' },
-  { t: 182.2, end: 186.2, text: '你們 眼底的溫柔' },
-  { t: 186.2, end: 190.5, text: '也為我保留心的寄託' },
-  // Outro
-  { t: 190.5, end: 200.2, text: '有多少苦痛有你和我一起度過 一起承受' },
-  { t: 200.2, end: 210.5, text: '有多少快樂有你和我一起享受 一起感動' },
+  { t: 175.4, end: 177.9, text: '我在島上漂流' },
+  { t: 178.0, end: 181.2, text: '漂流的盡頭 就是你們的寬容' },
+  { t: 181.6, end: 185.0, text: '你們 眼底的溫柔' },
+  { t: 185.6, end: 190.0, text: '也為我保留心的寄託' },
+  // Outro（拆為 4 句精準貼合旋律）
+  { t: 190.8, end: 195.0, text: '有多少苦痛有你和我' },
+  { t: 195.2, end: 199.8, text: '一起度過 一起承受' },
+  { t: 200.8, end: 205.2, text: '有多少快樂有你和我' },
+  { t: 205.5, end: 210.5, text: '一起享受 一起感動' },
   // Finale
-  { t: 210.5, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
+  { t: 210.8, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
 ];
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
@@ -118,7 +120,7 @@ const SCENES = [
       </div>`).join('')}</div>`
   },
   {
-    id: 1, start: 13.5, num: 'SCENE 02', title: '雷蒙・點亮思考脈絡',
+    id: 1, start: 10.8, num: 'SCENE 02', title: '雷蒙・點亮思考脈絡',
     role: 'MENTOR', name: '雷蒙 Raymond',
     render: () => `<div style="display:flex;align-items:center;justify-content:center;gap:26px;">
       <div class="char-actor motion-slash">
@@ -131,7 +133,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 2, start: 32.0, num: 'SCENE 03', title: '柚子與小精靈的溫柔守候',
+    id: 2, start: 31.8, num: 'SCENE 03', title: '柚子與小精靈的溫柔守候',
     role: 'GUARDIANS', name: '柚子 & 小精靈',
     render: () => `<div style="display:flex;align-items:flex-end;justify-content:center;gap:32px;">
       <div class="char-actor motion-arc"><img class="spin-actor" data-char="yuzu" src="${CHAR_MAP.yuzu.poses[0]}" alt="柚子" /><div class="char-label">🍊 柚子</div></div>
@@ -139,7 +141,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 3, start: 51.2, num: 'SCENE 04', title: '第一小隊・開運小豬',
+    id: 3, start: 52.0, num: 'SCENE 04', title: '第一小隊・開運小豬',
     role: 'TEAM 01', name: '開運小豬',
     render: () => `<div class="char-actor motion-dash">
       <img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" alt="開運小豬" />
@@ -147,7 +149,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 4, start: 71.5, num: 'INTERLUDE 01', title: '三小隊 360° 旋轉派對秀',
+    id: 4, start: 74.3, num: 'INTERLUDE 01', title: '三小隊 360° 旋轉派對秀',
     role: 'ALL TEAMS', name: '歡樂 KTV 派對',
     render: () => `<div class="triptych-grid">
       <div class="triptych-panel motion-dash"><img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" /><div class="triptych-title">第一小隊・開運小豬</div></div>
@@ -156,7 +158,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 5, start: 96.2, num: 'SCENE 05', title: '第二小隊・龍捲貓',
+    id: 5, start: 96.5, num: 'SCENE 05', title: '第二小隊・龍捲貓',
     role: 'TEAM 02', name: '龍捲貓',
     render: () => `<div class="char-actor motion-vortex">
       <img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" />
@@ -164,7 +166,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 6, start: 115.8, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
+    id: 6, start: 118.2, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
     role: 'CLIMAX', name: '教學團隊致敬',
     render: () => `<div class="ensemble-stage">
       <div class="char-actor motion-slash"><img class="spin-actor" data-char="raymond" src="${CHAR_MAP.raymond.poses[0]}" /><div class="char-label">雷蒙</div></div>
@@ -173,7 +175,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 7, start: 132.2, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
+    id: 7, start: 132.6, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
     role: 'MEMORIES', name: '2026.10.22 — 12.01',
     render: () => {
       const cards = CHARACTERS.map(c => `<div class="polaroid-card"><img src="${c.raw}" /><div class="polaroid-cap">${c.name}</div></div>`).join('');
@@ -181,7 +183,7 @@ const SCENES = [
     }
   },
   {
-    id: 8, start: 154.5, num: 'SCENE 07', title: '第三小隊・皮克敏',
+    id: 8, start: 155.0, num: 'SCENE 07', title: '第三小隊・皮克敏',
     role: 'TEAM 03', name: '皮克敏',
     render: () => `<div class="char-actor motion-popup">
       <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克敏" />
@@ -189,7 +191,7 @@ const SCENES = [
     </div>`
   },
   {
-    id: 9, start: 174.5, num: 'SCENE 08', title: '全體畢業大合唱',
+    id: 9, start: 175.4, num: 'SCENE 08', title: '全體畢業大合唱',
     role: 'GRAND CHORUS', name: '一起承受・一起感動',
     render: () => `<div class="ensemble-stage">${CHARACTERS.map((c, i) => `
       <div class="char-actor ${c.motion}" style="animation-delay:${i * 0.08}s">
@@ -198,7 +200,7 @@ const SCENES = [
       </div>`).join('')}</div>`
   },
   {
-    id: 10, start: 210.5, num: 'FINALE', title: '結營不是終點・約定再相遇',
+    id: 10, start: 210.8, num: 'FINALE', title: '結營不是終點・約定再相遇',
     role: 'GRADUATION', name: '2026.12.01 畢業快樂',
     render: () => `<div class="finale-card">
       <h2 class="finale-headline">🎓 第 11 屆 Notion 訓練營・結營快樂！</h2>
