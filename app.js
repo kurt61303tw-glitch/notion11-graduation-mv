@@ -1,0 +1,865 @@
+/* ==========================================================================
+   《我在島上漂流》歡樂 KTV 派對｜內嵌音樂 + 自動音量 + 四直欄 QR 同步留言牆
+   ========================================================================== */
+
+const VER = '?v=3';
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const IS_MOBILE_MODE = URL_PARAMS.get('mode') === 'mobile';
+const ROOM_ID = (URL_PARAMS.get('room') || 'notion11-grad-20261201-wall').replace(/[^a-zA-Z0-9_-]/g, '');
+const NTFY_BASE = `https://ntfy.sh/${ROOM_ID}`;
+const STORAGE_KEY = `notion11_wall_msgs_${ROOM_ID}`;
+
+if (IS_MOBILE_MODE) {
+  document.body.classList.add('is-mobile-mode');
+}
+
+// 1. 角色資料（已精細除殘影，加上 ?v=3 避免快取舊圖，各有獨立角度與動態方向）
+const CHARACTERS = [
+  {
+    id: 'raymond', name: '雷蒙', role: '導師・思考脈絡引路人', team: '教學團隊',
+    motion: 'motion-slash', poseSeq: [0, 1, 2, 1, 0, 7, 6, 7],
+    raw: `assets/raw/raymond.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/raymond/pose_${i}.png${VER}`),
+    special: `assets/chars/raymond/special.png${VER}`
+  },
+  {
+    id: 'yuzu', name: '柚子', role: '暖心守候・早安金句', team: '教學團隊',
+    motion: 'motion-arc', poseSeq: [0, 1, 0, 7, 0, 1, 2, 1],
+    raw: `assets/raw/yuzu.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/yuzu/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'elf', name: '小精靈・柚子', role: '登記礦礦的溫暖雙手', team: '教學團隊',
+    motion: 'motion-figure8', poseSeq: [0, 1, 2, 3, 4, 5, 6, 7],
+    raw: `assets/raw/elf.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/elf/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'pig', name: '開運小豬', role: '第一小隊・助教與學員', team: '第一小隊',
+    motion: 'motion-dash', poseSeq: [0, 7, 6, 5, 4, 3, 2, 1],
+    raw: `assets/raw/pig.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/pig/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'cat', name: '龍捲貓（捲毛）', role: '第二小隊・助教與學員', team: '第二小隊',
+    motion: 'motion-vortex', poseSeq: [0, 2, 4, 6, 1, 7, 0, 1],
+    raw: `assets/raw/cat.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/cat/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'pikmin', name: '皮克品敏（皮克敏）', role: '第三小隊・助教與學員', team: '第三小隊',
+    motion: 'motion-popup', poseSeq: [7, 0, 1, 2, 3, 4, 5, 6],
+    raw: `assets/raw/pikmin.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/pikmin/pose_${i}.png${VER}`)
+  }
+];
+const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
+
+// 2. 完整歌詞時間軸
+const LYRICS = [
+  { t: 0.0,   end: 11.2,  text: '♪ 2026.10.22 — 2026.12.01・第 11 屆 Notion 訓練營 ♪' },
+  { t: 11.3,  end: 15.6,  text: '我們都曾有過 面對空白的沉重' },
+  { t: 15.6,  end: 19.9,  text: '關聯迷路的痛 思路寫到頭痛' },
+  { t: 19.9,  end: 24.3,  text: '還好有雷蒙點亮 思考需求的脈絡' },
+  { t: 24.3,  end: 28.4,  text: '看見網狀學習 啟動下一個夢' },
+  { t: 28.4,  end: 32.8,  text: '也知道 柚子每～天～守候' },
+  { t: 32.8,  end: 37.2,  text: '早安和金句 不曾停止溫柔' },
+  { t: 37.2,  end: 41.6,  text: '小精靈 登記礦礦的雙手' },
+  { t: 41.6,  end: 46.2,  text: '暖心陪伴著 旅程的每個角落' },
+  { t: 46.2,  end: 48.6,  text: '我在島上漂流' },
+  { t: 48.6,  end: 51.8,  text: '無助的時候是凱拉衝來救我' },
+  { t: 51.8,  end: 54.6,  text: 'D.K. 耐心解惑' },
+  { t: 54.6,  end: 57.6,  text: '講評裡點亮迭代靈感' },
+  { t: 57.6,  end: 61.5,  text: '維尼熊深夜救援 繳交卡關的沉重' },
+  { t: 61.5,  end: 66.2,  text: '履歷回饋溫柔 接住無助的心' },
+  { t: 66.2,  end: 94.0,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
+  { t: 94.0,  end: 98.4,  text: '當我們一起走過 第二小隊的時候' },
+  { t: 98.4,  end: 102.8, text: '晉博細緻評語 給了前進的夢' },
+  { t: 102.8, end: 107.2, text: '一直到 喵喵果指出盲點' },
+  { t: 107.2, end: 112.0, text: '捲捲的批改 耐心伴我向前走' },
+  { t: 112.0, end: 115.0, text: '我在島上漂流' },
+  { t: 115.0, end: 119.2, text: '漂流的盡頭就是助教的寬容' },
+  { t: 119.2, end: 123.0, text: '你們眼底的溫柔' },
+  { t: 123.0, end: 127.5, text: '在想放棄時給了寄託' },
+  { t: 127.5, end: 151.5, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
+  { t: 151.5, end: 156.0, text: '過去種種優化的建議 乙放' },
+  { t: 156.0, end: 160.5, text: '木瓜冷笑話和作品分享' },
+  { t: 160.5, end: 165.0, text: '腰果幽默之中 陪我們走過' },
+  { t: 165.0, end: 169.5, text: '栗栗的溫柔 回饋照步調' },
+  { t: 169.5, end: 172.8, text: '我在島上漂流' },
+  { t: 172.8, end: 177.2, text: '漂流的盡頭 就是你們的寬容' },
+  { t: 177.2, end: 181.0, text: '你們 眼底的溫柔' },
+  { t: 181.0, end: 185.5, text: '也為我保留心的寄託' },
+  { t: 185.5, end: 194.0, text: '有多少苦痛有你和我一起度過 一起承受' },
+  { t: 194.0, end: 204.0, text: '有多少快樂有你和我一起享受 一起感動' },
+  { t: 204.0, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
+];
+
+// 3. 清爽 MV 分鏡（無多餘人物氣泡）
+const SCENES = [
+  {
+    id: 0, start: 0.0, num: 'SCENE 01', title: '登島序章・2026.10.22',
+    role: 'OPENING', name: '第 11 屆 Notion 訓練營',
+    render: () => `<div class="ensemble-stage">${CHARACTERS.map((c, i) => `
+      <div class="char-actor ${c.motion}" style="animation-delay:${i * 0.08}s">
+        <img class="spin-actor" data-char="${c.id}" src="${c.poses[0]}" alt="${c.name}" />
+        <div class="char-label">${c.name}</div>
+      </div>`).join('')}</div>`
+  },
+  {
+    id: 1, start: 11.3, num: 'SCENE 02', title: '雷蒙・點亮思考脈絡',
+    role: 'MENTOR', name: '雷蒙 Raymond',
+    render: () => `<div style="display:flex;align-items:center;justify-content:center;gap:26px;">
+      <div class="char-actor motion-slash">
+        <img class="spin-actor" data-char="raymond" src="${CHAR_MAP.raymond.poses[0]}" alt="雷蒙" />
+        <div class="char-label">⚡ 雷蒙</div>
+      </div>
+      <div class="char-actor motion-arc">
+        <img src="${CHAR_MAP.raymond.special}" alt="雷蒙教學" style="width:190px;height:150px;" />
+      </div>
+    </div>`
+  },
+  {
+    id: 2, start: 28.4, num: 'SCENE 03', title: '柚子與小精靈的溫柔守候',
+    role: 'GUARDIANS', name: '柚子 & 小精靈',
+    render: () => `<div style="display:flex;align-items:flex-end;justify-content:center;gap:32px;">
+      <div class="char-actor motion-arc"><img class="spin-actor" data-char="yuzu" src="${CHAR_MAP.yuzu.poses[0]}" alt="柚子" /><div class="char-label">🍊 柚子</div></div>
+      <div class="char-actor motion-figure8"><img class="spin-actor" data-char="elf" src="${CHAR_MAP.elf.poses[0]}" alt="小精靈" /><div class="char-label">✨ 小精靈</div></div>
+    </div>`
+  },
+  {
+    id: 3, start: 46.2, num: 'SCENE 04', title: '第一小隊・開運小豬',
+    role: 'TEAM 01', name: '開運小豬',
+    render: () => `<div class="char-actor motion-dash">
+      <img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" alt="開運小豬" />
+      <div class="char-label">🐷 第一小隊・開運小豬</div>
+    </div>`
+  },
+  {
+    id: 4, start: 66.2, num: 'INTERLUDE 01', title: '三小隊 360° 旋轉派對秀',
+    role: 'ALL TEAMS', name: '歡樂 KTV 派對',
+    render: () => `<div class="triptych-grid">
+      <div class="triptych-panel motion-dash"><img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" /><div class="triptych-title">第一小隊・開運小豬</div></div>
+      <div class="triptych-panel motion-vortex"><img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" /><div class="triptych-title">第二小隊・龍捲貓</div></div>
+      <div class="triptych-panel motion-popup"><img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" /><div class="triptych-title">第三小隊・皮克品敏</div></div>
+    </div>`
+  },
+  {
+    id: 5, start: 94.0, num: 'SCENE 05', title: '第二小隊・龍捲貓',
+    role: 'TEAM 02', name: '龍捲貓（捲毛）',
+    render: () => `<div class="char-actor motion-vortex">
+      <img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" />
+      <div class="char-label">🐱 第二小隊・龍捲貓</div>
+    </div>`
+  },
+  {
+    id: 6, start: 112.0, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
+    role: 'CLIMAX', name: '教學團隊致敬',
+    render: () => `<div class="ensemble-stage">
+      <div class="char-actor motion-slash"><img class="spin-actor" data-char="raymond" src="${CHAR_MAP.raymond.poses[0]}" /><div class="char-label">雷蒙</div></div>
+      <div class="char-actor motion-arc"><img class="spin-actor" data-char="yuzu" src="${CHAR_MAP.yuzu.poses[0]}" /><div class="char-label">柚子</div></div>
+      <div class="char-actor motion-figure8"><img class="spin-actor" data-char="elf" src="${CHAR_MAP.elf.poses[0]}" /><div class="char-label">小精靈</div></div>
+    </div>`
+  },
+  {
+    id: 7, start: 127.5, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
+    role: 'MEMORIES', name: '2026.10.22 — 12.01',
+    render: () => {
+      const cards = CHARACTERS.map(c => `<div class="polaroid-card"><img src="${c.raw}" /><div class="polaroid-cap">${c.name}</div></div>`).join('');
+      return `<div class="polaroid-strip"><div class="polaroid-track">${cards}${cards}</div></div>`;
+    }
+  },
+  {
+    id: 8, start: 151.5, num: 'SCENE 07', title: '第三小隊・皮克品敏',
+    role: 'TEAM 03', name: '皮克品敏',
+    render: () => `<div class="char-actor motion-popup">
+      <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克品敏" />
+      <div class="char-label">🌱 第三小隊・皮克品敏</div>
+    </div>`
+  },
+  {
+    id: 9, start: 169.5, num: 'SCENE 08', title: '全體畢業大合唱',
+    role: 'GRAND CHORUS', name: '一起承受・一起感動',
+    render: () => `<div class="ensemble-stage">${CHARACTERS.map((c, i) => `
+      <div class="char-actor ${c.motion}" style="animation-delay:${i * 0.08}s">
+        <img class="spin-actor" data-char="${c.id}" src="${c.poses[0]}" alt="${c.name}" />
+        <div class="char-label">${c.name}</div>
+      </div>`).join('')}</div>`
+  },
+  {
+    id: 10, start: 204.0, num: 'FINALE', title: '結營不是終點・約定再相遇',
+    role: 'GRADUATION', name: '2026.12.01 畢業快樂',
+    render: () => `<div class="finale-card">
+      <h2 class="finale-headline">🎓 第 11 屆 Notion 訓練營・結營快樂！</h2>
+      <p class="finale-promise">
+        這座島嶼的故事暫告一段落，但我們的連結不會斷線。<br />
+        <strong style="color:#fbbf24;">「大家結營之後，我們一定還會在更美好的地方，再次相遇！」</strong>
+      </p>
+    </div>`
+  }
+];
+
+// ==========================================================================
+// 4. 四直欄即時同步留言牆 + 報到登入名單（完全無預設假資料，100% 由真人填寫）
+// ==========================================================================
+const MEMBERS_KEY = `notion11_wall_members_${ROOM_ID}`;
+let wallMessages = [];
+let checkedInMembers = { team1: [], team2: [], team3: [], faculty: [] };
+const seenIds = new Set();
+
+function loadStoredMessages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? JSON.parse(raw) : [];
+    saved.forEach(m => {
+      if (m && m.id && !seenIds.has(m.id)) {
+        seenIds.add(m.id);
+        wallMessages.push(m);
+      }
+    });
+  } catch {}
+  try {
+    const mraw = localStorage.getItem(MEMBERS_KEY);
+    if (mraw) {
+      const parsed = JSON.parse(mraw);
+      ['team1', 'team2', 'team3', 'faculty'].forEach(t => {
+        if (Array.isArray(parsed[t])) checkedInMembers[t] = parsed[t];
+      });
+    }
+  } catch {}
+}
+
+function saveMessagesToLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(wallMessages));
+    localStorage.setItem(MEMBERS_KEY, JSON.stringify(checkedInMembers));
+  } catch {}
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+}
+
+function registerMemberCheckin(team, name) {
+  const cleanTeam = ['team1', 'team2', 'team3', 'faculty'].includes(team) ? team : 'team1';
+  const cleanName = String(name || '').trim().slice(0, 20);
+  if (!cleanName) return false;
+  if (!checkedInMembers[cleanTeam].includes(cleanName)) {
+    checkedInMembers[cleanTeam].push(cleanName);
+    saveMessagesToLocal();
+    renderWallColumns();
+    return true;
+  }
+  return false;
+}
+
+function renderWallColumns(freshId = null) {
+  const teams = ['team1', 'team2', 'team3', 'faculty'];
+  const teamLabels = {
+    team1: '第一小隊・開運小豬',
+    team2: '第二小隊・龍捲貓',
+    team3: '第三小隊・皮克品敏',
+    faculty: '教學團隊'
+  };
+  let totalOnline = 0;
+
+  teams.forEach(team => {
+    const members = checkedInMembers[team] || [];
+    totalOnline += members.length;
+    const list = wallMessages.filter(m => m.team === team);
+
+    const pillsHtml = members.length > 0
+      ? members.map(n => `<span class="member-pill">● ${escapeHtml(n)}</span>`).join('')
+      : `<span class="member-empty">等待成員掃碼報到…</span>`;
+
+    // 更新首頁報到名單
+    const introMembersEl = document.getElementById(`intro-members-${team}`);
+    const introCntEl = document.getElementById(`intro-cnt-${team}`);
+    if (introMembersEl) introMembersEl.innerHTML = pillsHtml;
+    if (introCntEl) introCntEl.textContent = `${members.length} 人`;
+
+    // 更新主舞台四直欄表頭成員名單與則數
+    const colMembersEl = document.getElementById(`members-${team}`);
+    const counter = document.getElementById(`count-${team}`);
+    if (colMembersEl) colMembersEl.innerHTML = pillsHtml;
+    if (counter) counter.textContent = `${members.length} 人｜${list.length} 則`;
+
+    // 更新由下往上爬升留言軌道
+    const track = document.getElementById(`track-${team}`);
+    if (!track) return;
+
+    if (list.length === 0) {
+      track.style.animation = 'none';
+      track.style.paddingTop = '0';
+      track.innerHTML = `<div class="empty-wall-hint">尚無${teamLabels[team]}留言<br />請掃描 QR Code 或點「✍️ 現場留言」填寫！</div>`;
+      return;
+    }
+
+    track.style.animation = '';
+    track.style.paddingTop = '100%';
+    const dur = Math.max(18, list.length * 6.5);
+    track.style.setProperty('--climb-dur', `${dur}s`);
+
+    track.innerHTML = list.map(m => `
+      <div class="msg-card ${m.id === freshId ? 'fresh' : ''}">
+        <div class="msg-author">
+          <span>${escapeHtml(m.name)}</span>
+          <span class="msg-time">${escapeHtml(m.time || '')}</span>
+        </div>
+        <div class="msg-body">${escapeHtml(m.text)}</div>
+      </div>
+    `).join('');
+  });
+
+  const totalEl = document.getElementById('intro-total-online');
+  if (totalEl) totalEl.textContent = `總計 ${totalOnline} 人已報到`;
+}
+
+function addIncomingMessage(msg, isFresh = true) {
+  if (!msg || !msg.name) return;
+  const team = ['team1', 'team2', 'team3', 'faculty'].includes(msg.team) ? msg.team : 'team1';
+  registerMemberCheckin(team, msg.name);
+
+  if (msg.type === 'checkin' || !msg.text) return;
+
+  const id = msg.id || `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  if (seenIds.has(id)) return;
+  seenIds.add(id);
+
+  wallMessages.push({
+    id,
+    team,
+    name: String(msg.name).slice(0, 24),
+    text: String(msg.text).slice(0, 160),
+    time: msg.time || new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveMessagesToLocal();
+  renderWallColumns(isFresh ? id : null);
+  if (isFresh && !IS_MOBILE_MODE) burstConfetti(35);
+}
+
+// 跨分頁即時同步 (BroadcastChannel) + 跨手機雲端即時同步 (ntfy.sh SSE)
+let bc = null;
+try {
+  bc = new BroadcastChannel(`notion11_channel_${ROOM_ID}`);
+  bc.onmessage = e => {
+    if (e.data && e.data.type === 'wall_msg') addIncomingMessage(e.data.payload, true);
+  };
+} catch {}
+
+async function publishEvent(team, name, text = '', type = 'msg') {
+  const payload = {
+    id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    type,
+    team,
+    name: name.trim(),
+    text: text.trim(),
+    time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+  };
+
+  addIncomingMessage(payload, true);
+  if (bc) bc.postMessage({ type: 'wall_msg', payload });
+
+  try {
+    await fetch(NTFY_BASE, { method: 'POST', body: JSON.stringify(payload) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function publishMessage(team, name, text) {
+  return publishEvent(team, name, text, 'msg');
+}
+
+function connectCloudSync() {
+  const statusEl = document.getElementById('sync-status');
+  if (IS_MOBILE_MODE || !statusEl) return;
+
+  // 先拉取最近 24 小時內的歷史留言，避免重新整理遺失
+  fetch(`${NTFY_BASE}/json?poll=1&since=24h`).then(r => r.text()).then(txt => {
+    txt.split('\n').forEach(line => {
+      if (!line.trim()) return;
+      try {
+        const evt = JSON.parse(line);
+        if (evt.event === 'message' && evt.message) {
+          addIncomingMessage(JSON.parse(evt.message), false);
+        }
+      } catch {}
+    });
+  }).catch(() => {});
+
+  // 開啟即時 SSE 推播接收手機留言
+  try {
+    const es = new EventSource(`${NTFY_BASE}/sse`);
+    es.onopen = () => { statusEl.textContent = '● 雲端同步已連線'; };
+    es.onmessage = e => {
+      try {
+        const evt = JSON.parse(e.data);
+        if (evt.message) addIncomingMessage(JSON.parse(evt.message), true);
+      } catch {}
+    };
+    es.onerror = () => { statusEl.textContent = '● 本機模式（無網路時自動備援）'; };
+  } catch {
+    statusEl.textContent = '● 本機同步模式';
+  }
+}
+
+// ==========================================================================
+// 5. 內嵌音樂播放引擎 + 自動柔和調整大小聲
+// ==========================================================================
+const audio = document.getElementById('bg-audio');
+const volBar = document.getElementById('vol-bar');
+const audioStatus = document.getElementById('audio-status');
+const btnPlay = document.getElementById('btn-play');
+const btnAutoVol = document.getElementById('btn-auto-vol');
+
+let baseVolume = 0.85;
+let autoVolumeEnabled = true;
+
+// 將真正內嵌的 Base64 音樂注入 <audio>（保證雙擊開啟 100% 有聲音！）
+if (window.EMBEDDED_SONG_DATA_URI) {
+  audio.src = window.EMBEDDED_SONG_DATA_URI;
+} else {
+  audio.src = 'assets/song.mp3';
+}
+audio.volume = baseVolume;
+audio.muted = false;
+
+function applyAutoVolume(t, dur) {
+  if (!autoVolumeEnabled) {
+    audio.volume = baseVolume;
+    audioStatus.textContent = `音量 ${Math.round(baseVolume * 100)}%`;
+    return;
+  }
+  let factor = 0.9;
+  if (t < 4.5) {
+    // 前奏柔和漸入
+    factor = 0.25 + (t / 4.5) * 0.65;
+  } else if (dur > 10 && t > dur - 8) {
+    // 結尾柔和淡出
+    factor = Math.max(0.15, ((dur - t) / 8) * 0.9);
+  } else if ((t >= 28 && t <= 66) || (t >= 112 && t <= 128) || (t >= 169 && t <= 204)) {
+    // 副歌高潮自然推滿
+    factor = 1.0;
+  } else {
+    // 主歌與間奏平穩舒適
+    factor = 0.86;
+  }
+  const target = Math.min(1, Math.max(0, baseVolume * factor));
+  audio.volume = target;
+  audioStatus.textContent = `自動音量 ${Math.round(target * 100)}%`;
+}
+
+function playAudio() {
+  audio.muted = false;
+  audio.play().then(() => {
+    btnPlay.textContent = '⏸ 暫停音樂';
+  }).catch(() => {
+    btnPlay.textContent = '▶ 點此播放音樂';
+  });
+}
+
+// ==========================================================================
+// 6. MV 渲染、KTV 同步與 Canvas 家庭教師火焰粒子
+// ==========================================================================
+const seekBar = document.getElementById('seek-bar');
+const timeCurrent = document.getElementById('time-current');
+const timeTotal = document.getElementById('time-total');
+const visualArena = document.getElementById('visual-arena');
+const sceneNum = document.getElementById('scene-num');
+const sceneTitle = document.getElementById('scene-title');
+const calloutRole = document.getElementById('callout-role');
+const calloutName = document.getElementById('callout-name');
+const lyricBase = document.getElementById('lyric-base');
+const lyricFill = document.getElementById('lyric-fill');
+const lyricNext = document.getElementById('lyric-next');
+const transitionWipe = document.getElementById('transition-wipe');
+const offsetDisplay = document.getElementById('offset-display');
+
+let currentSceneId = -1;
+let currentLyricIdx = -1;
+let lyricOffset = 0.0;
+let spinTick = 0;
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function triggerWipe() {
+  transitionWipe.classList.remove('active');
+  void transitionWipe.offsetWidth;
+  transitionWipe.classList.add('active');
+}
+
+function renderScene(scene) {
+  if (currentSceneId === scene.id) return;
+  const isFirst = currentSceneId === -1;
+  currentSceneId = scene.id;
+  if (!isFirst) triggerWipe();
+  sceneNum.textContent = scene.num;
+  sceneTitle.textContent = scene.title;
+  calloutRole.textContent = scene.role;
+  calloutName.textContent = scene.name;
+  visualArena.innerHTML = scene.render();
+  if (scene.id === 4 || scene.id === 9 || scene.id === 10) burstConfetti(70);
+}
+
+setInterval(() => {
+  if (IS_MOBILE_MODE) return;
+  spinTick++;
+  document.querySelectorAll('.spin-actor').forEach((img, idx) => {
+    const c = CHAR_MAP[img.dataset.char];
+    if (!c) return;
+    img.src = c.poses[c.poseSeq[(spinTick + idx) % c.poseSeq.length]];
+  });
+  document.querySelectorAll('.gallery-spin').forEach(img => {
+    const c = CHAR_MAP[img.dataset.char];
+    if (c) img.src = c.poses[spinTick % 8];
+  });
+}, 340);
+
+function updateSync() {
+  if (IS_MOBILE_MODE) return;
+  const rawT = audio.currentTime || 0;
+  const dur = (!isNaN(audio.duration) && audio.duration > 0) ? audio.duration : 229.07;
+  const t = Math.max(0, rawT + lyricOffset);
+
+  if (!audio.paused) applyAutoVolume(rawT, dur);
+
+  seekBar.max = dur;
+  seekBar.value = rawT;
+  timeCurrent.textContent = fmtTime(rawT);
+  timeTotal.textContent = fmtTime(dur);
+
+  let activeScene = SCENES[0];
+  for (let i = SCENES.length - 1; i >= 0; i--) {
+    if (t >= SCENES[i].start) { activeScene = SCENES[i]; break; }
+  }
+  renderScene(activeScene);
+
+  let idx = 0;
+  for (let i = LYRICS.length - 1; i >= 0; i--) {
+    if (t >= LYRICS[i].t) { idx = i; break; }
+  }
+  const cur = LYRICS[idx];
+  const nxt = LYRICS[idx + 1];
+  if (idx !== currentLyricIdx) {
+    currentLyricIdx = idx;
+    lyricBase.textContent = cur.text;
+    lyricFill.textContent = cur.text;
+    lyricNext.textContent = nxt ? `下一句：${nxt.text}` : '✨ 2026.12.01・第 11 屆 Notion 訓練營結營快樂 ✨';
+    document.querySelectorAll('.lyrics-row').forEach(r => r.classList.toggle('current', Number(r.dataset.idx) === idx));
+  }
+  const pct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.5, cur.end - cur.t)) * 100));
+  lyricFill.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+}
+
+// Canvas 藍金火焰與彩帶特效
+const canvas = document.getElementById('fx-canvas');
+const ctx = canvas.getContext('2d');
+let W = (canvas.width = window.innerWidth);
+let H = (canvas.height = window.innerHeight);
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+const flameParticles = Array.from({ length: 65 }, () => ({
+  x: Math.random() * W, y: Math.random() * H, r: 1.6 + Math.random() * 3.4,
+  vy: 0.55 + Math.random() * 1.2, phase: Math.random() * Math.PI * 2, isGold: Math.random() > 0.48
+}));
+const confettiParticles = [];
+
+function burstConfetti(count = 60) {
+  const colors = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#c084fc', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
+    const speed = 5 + Math.random() * 10;
+    confettiParticles.push({
+      x: W * (0.2 + Math.random() * 0.6), y: H * 0.55,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2,
+      w: 6 + Math.random() * 5, h: 4 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
+      color: colors[i % colors.length], life: 1.0
+    });
+  }
+}
+
+function drawCanvas(now) {
+  ctx.clearRect(0, 0, W, H);
+  // 速度線
+  ctx.save();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 14; i++) {
+    const x = ((now * 0.3 + i * 140) % (W + 300)) - 150;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 180, H); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 藍金火焰光粒
+  flameParticles.forEach(p => {
+    p.y -= p.vy;
+    p.x += Math.sin(now * 0.0025 + p.phase) * 1.1;
+    if (p.y < -15) { p.y = H + 15; p.x = Math.random() * W; }
+    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.4);
+    g.addColorStop(0, p.isGold ? 'rgba(253, 224, 71, 0.85)' : 'rgba(125, 211, 252, 0.85)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.4, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // 彩帶
+  for (let i = confettiParticles.length - 1; i >= 0; i--) {
+    const c = confettiParticles[i];
+    c.x += c.vx; c.y += c.vy; c.vy += 0.22; c.rot += c.vrot; c.life -= 0.009;
+    if (c.life <= 0 || c.y > H + 30) { confettiParticles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.globalAlpha = c.life;
+    ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.restore();
+  }
+
+  updateSync();
+  requestAnimationFrame(drawCanvas);
+}
+
+// ==========================================================================
+// 7. QR Code 與表單事件綁定（電腦大螢幕 + 手機掃碼版）
+// ==========================================================================
+function buildMobileUrl(customBase = '') {
+  const savedUrl = localStorage.getItem('notion11_public_url') || '';
+  const base = (customBase || (window.location.protocol.startsWith('http') ? window.location.href.split('?')[0] : savedUrl) || window.location.href.split('?')[0]).trim();
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}mode=mobile&room=${encodeURIComponent(ROOM_ID)}`;
+}
+
+function updateQrDisplay(customBase = '') {
+  if (customBase && customBase.trim().startsWith('http')) {
+    localStorage.setItem('notion11_public_url', customBase.trim());
+  }
+  const qrImg = document.getElementById('qr-img');
+  const introQrImg = document.getElementById('intro-qr-img');
+  const qrInput = document.getElementById('qr-url-input');
+  const introQrInput = document.getElementById('intro-qr-url');
+  const introQrStatus = document.getElementById('intro-qr-status');
+
+  const targetUrl = buildMobileUrl(customBase);
+  const displayBase = targetUrl.split('?')[0];
+  if (qrInput) qrInput.value = displayBase.startsWith('http') ? displayBase : '';
+  if (introQrInput) introQrInput.value = displayBase.startsWith('http') ? displayBase : '';
+
+  if (introQrStatus) {
+    if (displayBase.startsWith('http')) {
+      introQrStatus.style.color = '#6ee7b7';
+      introQrStatus.textContent = '✅ 已就緒！手機掃碼即可直接進入報到';
+    } else {
+      introQrStatus.style.color = '#fca5a5';
+      introQrStatus.textContent = '⚠️ 本機檔無法被手機掃描，請將本頁上傳 Netlify Drop 後於下方貼上 https:// 網址';
+    }
+  }
+
+  const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(targetUrl)}`;
+  if (qrImg) qrImg.src = qrApiUrl;
+  if (introQrImg) introQrImg.src = qrApiUrl;
+  return targetUrl;
+}
+
+function bindTeamRadio(gridId) {
+  let selected = 'team1';
+  const grid = document.getElementById(gridId);
+  if (!grid) return () => selected;
+  grid.querySelectorAll('.team-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      grid.querySelectorAll('.team-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selected = btn.dataset.team;
+    });
+  });
+  return () => selected;
+}
+
+const getDeskTeam = bindTeamRadio('desk-team-grid');
+const getMobTeam = bindTeamRadio('mob-team-grid');
+
+// 電腦端送出留言
+document.getElementById('btn-desk-submit')?.addEventListener('click', async () => {
+  const nameEl = document.getElementById('desk-name');
+  const msgEl = document.getElementById('desk-msg');
+  if (!nameEl.value.trim() || !msgEl.value.trim()) {
+    alert('請輸入你的名字與留言內容喔！');
+    return;
+  }
+  await publishMessage(getDeskTeam(), nameEl.value, msgEl.value);
+  msgEl.value = '';
+  document.getElementById('modal-write').classList.remove('open');
+});
+
+// 手機掃碼端：先報到登入按鈕 + 送出留言按鈕
+document.getElementById('btn-mob-checkin')?.addEventListener('click', async () => {
+  const nameEl = document.getElementById('mob-name');
+  const fb = document.getElementById('mob-feedback');
+  if (!nameEl.value.trim()) {
+    fb.style.color = '#fb7185';
+    fb.textContent = '請先輸入你的「姓名#學號」（例如：雷蒙#000）！';
+    return;
+  }
+  fb.style.color = '#7dd3fc';
+  fb.textContent = '報到登入中…';
+  await publishEvent(getMobTeam(), nameEl.value, '', 'checkin');
+  fb.style.color = '#6ee7b7';
+  fb.textContent = '✅ 報到成功！你的「姓名#學號」已經出現在大螢幕名單囉～';
+});
+
+document.getElementById('btn-mob-submit')?.addEventListener('click', async () => {
+  const nameEl = document.getElementById('mob-name');
+  const msgEl = document.getElementById('mob-msg');
+  const fb = document.getElementById('mob-feedback');
+  if (!nameEl.value.trim() || !msgEl.value.trim()) {
+    fb.style.color = '#fb7185';
+    fb.textContent = '請先填寫「姓名#學號」（例如：雷蒙#000）和想說的話喔！';
+    return;
+  }
+  fb.style.color = '#7dd3fc';
+  fb.textContent = '傳送同步中…';
+  await publishMessage(getMobTeam(), nameEl.value, msgEl.value);
+  msgEl.value = '';
+  fb.style.color = '#6ee7b7';
+  fb.textContent = '✅ 已同步登上大螢幕對應直欄！你可以繼續再留一則喔～';
+});
+
+document.getElementById('btn-intro-update-qr')?.addEventListener('click', () => {
+  updateQrDisplay(document.getElementById('intro-qr-url')?.value || '');
+});
+
+document.getElementById('btn-intro-test-mobile')?.addEventListener('click', () => {
+  window.open(buildMobileUrl(document.getElementById('intro-qr-url')?.value || ''), '_blank');
+});
+
+document.getElementById('btn-intro-clear-all')?.addEventListener('click', () => {
+  wallMessages = [];
+  checkedInMembers = { team1: [], team2: [], team3: [], faculty: [] };
+  seenIds.clear();
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(MEMBERS_KEY);
+  renderWallColumns();
+});
+
+// 大螢幕控制按鈕
+document.getElementById('btn-start-ceremony')?.addEventListener('click', () => {
+  document.getElementById('intro-overlay').classList.add('hidden');
+  renderScene(SCENES[0]);
+  playAudio();
+  burstConfetti(70);
+});
+
+btnPlay?.addEventListener('click', () => {
+  if (audio.paused) playAudio();
+  else { audio.pause(); btnPlay.textContent = '▶ 繼續播放'; }
+});
+
+document.getElementById('btn-restart')?.addEventListener('click', () => {
+  audio.currentTime = 0;
+  currentSceneId = -1;
+  currentLyricIdx = -1;
+  playAudio();
+});
+
+volBar?.addEventListener('input', () => {
+  baseVolume = parseFloat(volBar.value);
+  audio.volume = baseVolume;
+  audio.muted = baseVolume === 0;
+  audioStatus.textContent = `音量 ${Math.round(baseVolume * 100)}%`;
+});
+
+btnAutoVol?.addEventListener('click', () => {
+  autoVolumeEnabled = !autoVolumeEnabled;
+  btnAutoVol.textContent = `🎚️ 自動調音量：${autoVolumeEnabled ? '開' : '關'}`;
+  if (!autoVolumeEnabled) {
+    audio.volume = baseVolume;
+    audioStatus.textContent = `音量 ${Math.round(baseVolume * 100)}%`;
+  }
+});
+
+seekBar?.addEventListener('input', () => { audio.currentTime = parseFloat(seekBar.value); updateSync(); });
+
+document.getElementById('btn-offset-minus')?.addEventListener('click', () => {
+  lyricOffset = Math.round((lyricOffset - 0.5) * 10) / 10;
+  offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
+});
+document.getElementById('btn-offset-plus')?.addEventListener('click', () => {
+  lyricOffset = Math.round((lyricOffset + 0.5) * 10) / 10;
+  offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
+});
+
+document.getElementById('btn-fireworks')?.addEventListener('click', () => burstConfetti(90));
+document.getElementById('btn-qr')?.addEventListener('click', () => {
+  updateQrDisplay(document.getElementById('qr-url-input').value);
+  document.getElementById('modal-qr').classList.add('open');
+});
+document.getElementById('btn-update-qr')?.addEventListener('click', () => {
+  updateQrDisplay(document.getElementById('qr-url-input').value);
+});
+document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+  const url = buildMobileUrl(document.getElementById('qr-url-input').value);
+  navigator.clipboard?.writeText(url);
+  alert(`已複製手機同步留言連結：\n${url}`);
+});
+document.getElementById('btn-open-mobile-test')?.addEventListener('click', () => {
+  window.open(buildMobileUrl(document.getElementById('qr-url-input').value), '_blank');
+});
+
+document.getElementById('btn-write')?.addEventListener('click', () => document.getElementById('modal-write').classList.add('open'));
+document.getElementById('btn-gallery')?.addEventListener('click', () => document.getElementById('modal-gallery').classList.add('open'));
+document.getElementById('btn-lyrics')?.addEventListener('click', () => document.getElementById('modal-lyrics').classList.add('open'));
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
+});
+document.querySelectorAll('.modal-backdrop').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+
+// 建置角色館與歌詞清單
+const galleryGrid = document.getElementById('gallery-grid');
+if (galleryGrid) {
+  CHARACTERS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'gallery-card';
+    card.innerHTML = `
+      <img class="spin-preview gallery-spin" data-char="${c.id}" src="${c.poses[0]}" alt="${c.name}" />
+      <h3 style="color:var(--accent-secondary);margin-bottom:4px;">${c.name}</h3>
+      <div style="font-size:0.78rem;color:var(--accent-primary);margin-bottom:6px;">${c.role}</div>
+      <img class="sheet-thumb" src="${c.raw}" alt="${c.name}設定圖" />
+    `;
+    galleryGrid.appendChild(card);
+  });
+}
+
+const lyricsList = document.getElementById('lyrics-list');
+if (lyricsList) {
+  LYRICS.forEach((line, i) => {
+    const row = document.createElement('div');
+    row.className = 'lyrics-row';
+    row.dataset.idx = i;
+    row.innerHTML = `<span class="lr-time">${fmtTime(line.t)}</span><span>${line.text}</span>`;
+    row.addEventListener('click', () => {
+      audio.currentTime = Math.max(0, line.t - lyricOffset);
+      document.getElementById('intro-overlay').classList.add('hidden');
+      if (audio.paused) playAudio();
+      document.getElementById('modal-lyrics').classList.remove('open');
+    });
+    lyricsList.appendChild(row);
+  });
+}
+
+// 啟動初始化
+loadStoredMessages();
+renderWallColumns();
+connectCloudSync();
+if (!IS_MOBILE_MODE) {
+  updateQrDisplay();
+  renderScene(SCENES[0]);
+  requestAnimationFrame(drawCanvas);
+}

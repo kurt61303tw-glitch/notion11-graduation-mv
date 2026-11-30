@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《我在島上漂流》歡樂 KTV 派對｜第 11 屆 Notion 訓練營畢業典禮</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <div id="bg-gradient"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="transition-wipe"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="top-brand">
+      <span class="badge-party">🔥 歡樂 KTV 派對</span>
+      <span><strong>《我在島上漂流》</strong>第 11 屆 Notion 訓練營畢業典禮（2026.10.22 — 12.01）</span>
+      <span class="sync-pill" id="sync-status">● 同步連線中</span>
+    </div>
+    <div class="top-actions">
+      <button class="mini-btn accent" id="btn-qr">📱 QR Code 掃碼加入</button>
+      <button class="mini-btn" id="btn-write">✍️ 現場留言</button>
+      <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
+      <button class="mini-btn" id="btn-lyrics">🎤 歌詞</button>
+      <button class="mini-btn" id="btn-fireworks">🎉 撒花</button>
+    </div>
+  </header>
+
+  <!-- 主畫面：上方清爽 MV 舞台 + 下方四直欄由下往上爬升留言牆 -->
+  <main id="main-layout">
+    <!-- 上半部：MV 角色與 KTV 字幕 -->
+    <section id="mv-section">
+      <div id="scene-tag">
+        <span class="scene-num" id="scene-num">SCENE 01</span>
+        <span id="scene-title">登島序章・2026.10.22</span>
+      </div>
+      <div id="anime-callout">
+        <div class="callout-inner">
+          <div class="callout-role" id="callout-role">OPENING</div>
+          <div class="callout-name" id="callout-name">歡樂 KTV 派對</div>
+        </div>
+      </div>
+
+      <div id="visual-arena"></div>
+
+      <div id="subtitle-dock">
+        <div class="lyric-line-main">
+          <span id="lyric-base">點擊播放，開啟《我在島上漂流》歡樂 KTV 派對！</span>
+          <span class="lyric-fill" id="lyric-fill">點擊播放，開啟《我在島上漂流》歡樂 KTV 派對！</span>
+        </div>
+        <div class="lyric-line-next" id="lyric-next">獻給第 11 屆 Notion 訓練營全體學員、助教與教學團隊</div>
+      </div>
+    </section>
+
+    <!-- 下半部：四個直欄即時同步留言牆（完全由真人掃碼／現場填寫，由下往上爬上去！） -->
+    <section id="wall-section" aria-label="四直欄即時同步留言牆">
+      <div class="team-col" data-col="team1">
+        <div class="col-header">
+          <div class="col-header-top">
+            <div class="col-title">🐷 第一小隊・開運小豬</div>
+            <span class="col-count" id="count-team1">0 人｜0 則</span>
+          </div>
+          <div class="col-members" id="members-team1"><span class="member-empty">尚未有人報到登入</span></div>
+        </div>
+        <div class="col-viewport"><div class="col-track" id="track-team1"></div></div>
+      </div>
+
+      <div class="team-col" data-col="team2">
+        <div class="col-header">
+          <div class="col-header-top">
+            <div class="col-title">🐱 第二小隊・龍捲貓</div>
+            <span class="col-count" id="count-team2">0 人｜0 則</span>
+          </div>
+          <div class="col-members" id="members-team2"><span class="member-empty">尚未有人報到登入</span></div>
+        </div>
+        <div class="col-viewport"><div class="col-track" id="track-team2"></div></div>
+      </div>
+
+      <div class="team-col" data-col="team3">
+        <div class="col-header">
+          <div class="col-header-top">
+            <div class="col-title">🌱 第三小隊・皮克品敏</div>
+            <span class="col-count" id="count-team3">0 人｜0 則</span>
+          </div>
+          <div class="col-members" id="members-team3"><span class="member-empty">尚未有人報到登入</span></div>
+        </div>
+        <div class="col-viewport"><div class="col-track" id="track-team3"></div></div>
+      </div>
+
+      <div class="team-col" data-col="faculty">
+        <div class="col-header">
+          <div class="col-header-top">
+            <div class="col-title">⚡ 教學團隊・回饋留言</div>
+            <span class="col-count" id="count-faculty">0 人｜0 則</span>
+          </div>
+          <div class="col-members" id="members-faculty"><span class="member-empty">尚未有人報到登入</span></div>
+        </div>
+        <div class="col-viewport"><div class="col-track" id="track-faculty"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部播放與自動音量控制列 -->
+  <footer class="bottombar">
+    <div class="progress-wrap">
+      <span class="time-label" id="time-current">00:00</span>
+      <input type="range" id="seek-bar" min="0" max="229" step="0.1" value="0" />
+      <span class="time-label" id="time-total">03:49</span>
+      <span style="font-size:0.86rem;margin-left:6px;">🔊</span>
+      <input type="range" id="vol-bar" min="0" max="1" step="0.02" value="0.85" title="音量大小" />
+      <span class="audio-status" id="audio-status">音量 85%</span>
+    </div>
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <button class="play-btn" id="btn-play">▶ 播放音樂 MV</button>
+        <button class="mini-btn" id="btn-restart">⏮ 重頭看</button>
+        <button class="mini-btn" id="btn-auto-vol" title="自動依段落柔順調整大小聲">🎚️ 自動調音量：開</button>
+        <button class="mini-btn" id="btn-offset-minus">歌詞 -0.5s</button>
+        <button class="mini-btn" id="btn-offset-plus">歌詞 +0.5s</button>
+        <span class="time-label" id="offset-display" style="min-width:auto;font-size:0.74rem;">同步: 0.0s</span>
+      </div>
+      <div class="ctrl-group">
+        <span style="font-size:0.74rem;color:var(--text-muted);">提示：滑鼠移到任一直欄上方可暫停捲動細看</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 開場首頁：QR Code 掃碼報到 + 即時登入名單 + 點擊繼續播放 MV -->
+  <div id="intro-overlay">
+    <div class="intro-box">
+      <div class="intro-avatars">
+        <img src="assets/chars/raymond/pose_0.png?v=3" alt="雷蒙" />
+        <img src="assets/chars/yuzu/pose_0.png?v=3" alt="柚子" />
+        <img src="assets/chars/elf/pose_0.png?v=3" alt="小精靈" />
+        <img src="assets/chars/pig/pose_0.png?v=3" alt="開運小豬" />
+        <img src="assets/chars/cat/pose_0.png?v=3" alt="龍捲貓" />
+        <img src="assets/chars/pikmin/pose_0.png?v=3" alt="皮克品敏" />
+      </div>
+      <div class="intro-kicker">🔥 歡樂 KTV 派對｜2026.10.22 — 2026.12.01 結營畢業典禮</div>
+      <h1 class="intro-title">《我在島上漂流》</h1>
+
+      <div class="intro-grid">
+        <div class="intro-qr-panel">
+          <div style="font-weight:900;font-size:0.9rem;color:#fde68a;">📱 掃描 QR Code 報到加入</div>
+          <img id="intro-qr-img" src="" alt="首頁報到 QR Code" />
+          <div id="intro-qr-status" style="font-size:0.72rem;color:#fca5a5;line-height:1.4;"></div>
+          <input type="text" class="form-input" id="intro-qr-url" placeholder="貼上公開網址 (如 https://xxx.netlify.app)" style="padding:6px 10px;font-size:0.76rem;" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="mini-btn accent" id="btn-intro-update-qr">🔄 更新 QR</button>
+            <button type="button" class="mini-btn" id="btn-intro-test-mobile">📱 測試掃碼頁</button>
+            <button type="button" class="mini-btn" id="btn-intro-clear-all" title="清空本機舊測試資料">🗑️ 清空</button>
+          </div>
+        </div>
+
+        <div class="intro-checkin-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:900;font-size:0.92rem;color:#7dd3fc;">👥 即時掃碼報到・已登入成員一覽</span>
+            <span class="sync-pill" id="intro-total-online">總計 0 人已報到</span>
+          </div>
+          <div class="intro-roster-grid">
+            <div class="roster-card">
+              <h4><span>🐷 1. 第一小隊（開運小豬）</span><span id="intro-cnt-team1">0 人</span></h4>
+              <div class="col-members" id="intro-members-team1"><span class="member-empty">等待成員掃碼報到…</span></div>
+            </div>
+            <div class="roster-card">
+              <h4><span>🐱 2. 第二小隊（龍捲貓）</span><span id="intro-cnt-team2">0 人</span></h4>
+              <div class="col-members" id="intro-members-team2"><span class="member-empty">等待成員掃碼報到…</span></div>
+            </div>
+            <div class="roster-card">
+              <h4><span>🌱 3. 第三小隊（皮克品敏）</span><span id="intro-cnt-team3">0 人</span></h4>
+              <div class="col-members" id="intro-members-team3"><span class="member-empty">等待成員掃碼報到…</span></div>
+            </div>
+            <div class="roster-card">
+              <h4><span>⚡ 4. 教學團隊（導師/助教）</span><span id="intro-cnt-faculty">0 人</span></h4>
+              <div class="col-members" id="intro-members-faculty"><span class="member-empty">等待成員掃碼報到…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="intro-cta" id="btn-start-ceremony">▶ 繼續：開啟歡樂 KTV 派對（播放音樂 MV）</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 1：QR Code 掃碼同步加入 -->
+  <div class="modal-backdrop" id="modal-qr">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <h2>📱 掃描 QR Code 同步留言到大螢幕</h2>
+        <button class="mini-btn" data-close="modal-qr">✕ 關閉</button>
+      </div>
+      <div class="qr-box">
+        <div class="qr-frame">
+          <img id="qr-img" src="" alt="掃描加入畢業留言牆 QR Code" />
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.6;">
+          掃描後可輸入自己的名字，選擇 <strong>第一小隊 / 第二小隊 / 第三小隊 / 教學團隊</strong>，<br />
+          送出後 1 秒內同步顯示在大螢幕對應直欄，由下往上爬升！
+        </p>
+        <div class="form-field" style="width:100%;text-align:left;margin-top:4px;">
+          <label class="form-label">目前同步網址（若要讓大家用手機掃碼，請將資料夾上傳網路後貼上網址）：</label>
+          <input type="text" class="form-input" id="qr-url-input" placeholder="例如：https://你的網址.netlify.app/" />
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="mini-btn accent" id="btn-update-qr">🔄 更新 QR Code</button>
+            <button class="mini-btn" id="btn-copy-link">📋 複製手機留言連結</button>
+            <button class="mini-btn" id="btn-open-mobile-test">📱 在新分頁測試手機版</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：電腦現場留言表單 -->
+  <div class="modal-backdrop" id="modal-write">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>✍️ 同步留言到大螢幕四直欄</h2>
+        <button class="mini-btn" data-close="modal-write">✕ 關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">1. 你的「姓名#學號」</label>
+        <input type="text" class="form-input" id="desk-name" placeholder="例如：雷蒙#000" maxlength="24" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">2. 選擇所屬組別（對應大螢幕四個直欄）</label>
+        <div class="team-radio-grid" id="desk-team-grid">
+          <button type="button" class="team-opt active" data-team="team1">1. 🐷 第一小隊（開運小豬）</button>
+          <button type="button" class="team-opt" data-team="team2">2. 🐱 第二小隊（龍捲貓）</button>
+          <button type="button" class="team-opt" data-team="team3">3. 🌱 第三小隊（皮克品敏）</button>
+          <button type="button" class="team-opt" data-team="faculty">4. ⚡ 教學團隊（回饋留言）</button>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">3. 想對大家說的話／回饋內容</label>
+        <textarea class="form-textarea" id="desk-msg" placeholder="寫下畢業祝福、感謝或給學員的回饋..." maxlength="140"></textarea>
+      </div>
+      <button class="play-btn" id="btn-desk-submit" style="width:100%;padding:11px;">🚀 同步送到大螢幕！</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：角色八視角館 -->
+  <div class="modal-backdrop" id="modal-gallery">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>✨ 第 11 屆角色八視角 360° 互動鑑賞館</h2>
+        <button class="mini-btn" data-close="modal-gallery">✕ 關閉</button>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：完整歌詞導覽 -->
+  <div class="modal-backdrop" id="modal-lyrics">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>🎤 《我在島上漂流》完整歌詞導覽（點擊跳轉）</h2>
+        <button class="mini-btn" data-close="modal-lyrics">✕ 關閉</button>
+      </div>
+      <div class="lyrics-list" id="lyrics-list"></div>
+    </div>
+  </div>
+
+  <!-- 手機掃描 QR Code 專屬同步頁面 (?mode=mobile) -->
+  <div id="mobile-join-view">
+    <div class="mobile-card">
+      <div style="text-align:center;margin-bottom:16px;">
+        <span class="badge-party">🔥 歡樂 KTV 派對・同步留言</span>
+        <h2 style="margin-top:10px;font-size:1.35rem;">第 11 屆 Notion 訓練營畢業典禮</h2>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">送出後即時同步登上大螢幕，由下往上爬升！</p>
+      </div>
+      <div class="form-field">
+        <label class="form-label">1. 請輸入你的「姓名#學號」</label>
+        <input type="text" class="form-input" id="mob-name" placeholder="例如：雷蒙#000" maxlength="24" />
+      </div>
+      <div class="form-field">
+        <label class="form-label">2. 請選擇你的組別（四選一）</label>
+        <div class="team-radio-grid" id="mob-team-grid">
+          <button type="button" class="team-opt active" data-team="team1">1. 🐷 第一小隊</button>
+          <button type="button" class="team-opt" data-team="team2">2. 🐱 第二小隊</button>
+          <button type="button" class="team-opt" data-team="team3">3. 🌱 第三小隊</button>
+          <button type="button" class="team-opt" data-team="faculty">4. ⚡ 教學團隊</button>
+        </div>
+      </div>
+      <button type="button" class="mini-btn accent" id="btn-mob-checkin" style="width:100%;padding:10px;margin-bottom:14px;font-size:0.92rem;">✅ 先報到登入（讓大螢幕顯示我的名字）</button>
+      <div class="form-field">
+        <label class="form-label">3. 寫下你的畢業感言或回饋</label>
+        <textarea class="form-textarea" id="mob-msg" placeholder="想說的話、對夥伴或學員的回饋..." maxlength="140"></textarea>
+      </div>
+      <button class="play-btn" id="btn-mob-submit" style="width:100%;padding:13px;font-size:1rem;">🚀 同步送出留言到大螢幕！</button>
+      <p id="mob-feedback" style="text-align:center;margin-top:12px;font-size:0.86rem;color:#6ee7b7;min-height:1.4em;"></p>
+    </div>
+  </div>
+
+  <!-- 真正內嵌的音樂檔（Base64 Data URI）＋ 實體 MP3 備援 -->
+  <audio id="bg-audio" preload="auto"></audio>
+  <script src="assets/song_data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
