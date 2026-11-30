@@ -490,14 +490,22 @@ const btnAutoVol = document.getElementById('btn-auto-vol');
 let baseVolume = 0.85;
 let autoVolumeEnabled = true;
 
-// 將真正內嵌的 Base64 音樂注入 <audio>（保證雙擊開啟 100% 有聲音！）
+// 將真正內嵌的 Base64 音樂注入 <audio>（保證雙擊開啟 100% 有聲音，並預設自動重複循環播放！）
 if (window.EMBEDDED_SONG_DATA_URI) {
   audio.src = window.EMBEDDED_SONG_DATA_URI;
 } else {
   audio.src = 'assets/song.mp3';
 }
+audio.loop = true;
 audio.volume = baseVolume;
 audio.muted = false;
+
+audio.addEventListener('ended', () => {
+  currentSceneId = -1;
+  currentLyricIdx = -1;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+});
 
 function applyAutoVolume(t, dur) {
   if (!autoVolumeEnabled) {
@@ -1091,4 +1099,21 @@ if (!IS_MOBILE_MODE) {
   updateQrDisplay();
   renderScene(SCENES[0]);
   requestAnimationFrame(drawCanvas);
+
+  // 一開啟網頁就嘗試自動播放（若瀏覽器政策要求首次點擊，則任何點擊立即自動開播）
+  const tryAutoPlay = () => {
+    audio.muted = false;
+    audio.play().then(() => {
+      if (btnPlay) btnPlay.textContent = '⏸ 暫停音樂';
+    }).catch(() => {
+      const unlock = () => {
+        if (audio.paused) playAudio();
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('keydown', unlock);
+      };
+      window.addEventListener('pointerdown', unlock, { once: true });
+      window.addEventListener('keydown', unlock, { once: true });
+    });
+  };
+  tryAutoPlay();
 }
