@@ -47,7 +47,7 @@ const CHARACTERS = [
     poses: Array.from({ length: 8 }, (_, i) => `assets/chars/cat/pose_${i}.png${VER}`)
   },
   {
-    id: 'pikmin', name: '皮克品敏（皮克敏）', role: '第三小隊・助教與學員', team: '第三小隊',
+    id: 'pikmin', name: '皮克敏', role: '第三小隊・助教與學員', team: '第三小隊',
     motion: 'motion-popup', poseSeq: [7, 0, 1, 2, 3, 4, 5, 6],
     raw: `assets/raw/pikmin.jpg${VER}`,
     poses: Array.from({ length: 8 }, (_, i) => `assets/chars/pikmin/pose_${i}.png${VER}`)
@@ -141,7 +141,7 @@ const SCENES = [
     render: () => `<div class="triptych-grid">
       <div class="triptych-panel motion-dash"><img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" /><div class="triptych-title">第一小隊・開運小豬</div></div>
       <div class="triptych-panel motion-vortex"><img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" /><div class="triptych-title">第二小隊・龍捲貓</div></div>
-      <div class="triptych-panel motion-popup"><img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" /><div class="triptych-title">第三小隊・皮克品敏</div></div>
+      <div class="triptych-panel motion-popup"><img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" /><div class="triptych-title">第三小隊・皮克敏</div></div>
     </div>`
   },
   {
@@ -170,11 +170,11 @@ const SCENES = [
     }
   },
   {
-    id: 8, start: 151.5, num: 'SCENE 07', title: '第三小隊・皮克品敏',
-    role: 'TEAM 03', name: '皮克品敏',
+    id: 8, start: 151.5, num: 'SCENE 07', title: '第三小隊・皮克敏',
+    role: 'TEAM 03', name: '皮克敏',
     render: () => `<div class="char-actor motion-popup">
-      <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克品敏" />
-      <div class="char-label">🌱 第三小隊・皮克品敏</div>
+      <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克敏" />
+      <div class="char-label">🌱 第三小隊・皮克敏</div>
     </div>`
   },
   {
@@ -258,7 +258,7 @@ function renderWallColumns(freshId = null) {
   const teamLabels = {
     team1: '第一小隊・開運小豬',
     team2: '第二小隊・龍捲貓',
-    team3: '第三小隊・皮克品敏',
+    team3: '第三小隊・皮克敏',
     faculty: '教學團隊'
   };
   let totalOnline = 0;
