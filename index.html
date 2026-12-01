@@ -28,6 +28,7 @@
       <button class="mini-btn" id="btn-manage" title="自由刪減報到名單與留言">🗂️ 刪減管理</button>
       <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
       <button class="mini-btn" id="btn-lyrics">🎤 歌詞</button>
+      <button class="mini-btn" id="btn-guide">📖 使用說明</button>
       <button class="mini-btn" id="btn-fireworks">🎉 撒花</button>
     </div>
   </header>
@@ -241,7 +242,10 @@
         </div>
       </div>
 
-      <button class="intro-cta" id="btn-start-ceremony">▶ 繼續：開啟歡樂 KTV 派對（播放音樂 MV）</button>
+      <div class="intro-cta-row">
+        <button class="intro-cta" id="btn-start-ceremony">▶ 繼續：開啟歡樂 KTV 派對（播放音樂 MV）</button>
+        <button type="button" class="intro-guide-btn" id="btn-intro-guide">📖 使用說明（4 步驟）</button>
+      </div>
     </div>
   </div>
 
@@ -413,6 +417,46 @@
         <label class="form-label">2. 自由刪減「四直欄留言」（點 ✕ 立即移除並同步，重新整理也不會再出現）</label>
         <div id="manage-msgs-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(255,255,255,0.04);border-radius:10px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 8：新手使用說明（條列式步驟圖） -->
+  <div class="modal-backdrop" id="modal-guide">
+    <div class="modal-card" style="max-width:760px;">
+      <div class="modal-header">
+        <h2>📖 新手使用說明｜4 步驟快速上手</h2>
+        <button class="mini-btn" data-close="modal-guide">✕ 關閉</button>
+      </div>
+      <div class="guide-flow">
+        <div class="guide-step">
+          <div class="guide-badge">步驟 1</div>
+          <div class="guide-icon">📱</div>
+          <div class="guide-title">掃碼或現場報到</div>
+          <div class="guide-desc">掃描 <strong>QR Code</strong>（或點上方 <strong>✍️ 現場留言</strong>），填「姓名＋學號」並選小隊即可報到。</div>
+        </div>
+        <div class="guide-arrow" aria-hidden="true">➜</div>
+        <div class="guide-step">
+          <div class="guide-badge">步驟 2</div>
+          <div class="guide-icon">▶️</div>
+          <div class="guide-title">開啟音樂 MV</div>
+          <div class="guide-desc">點 <strong>▶ 開啟歡樂 KTV 派對</strong>，音樂、15 位角色與下方 4 欄留言牆就會同步開始！</div>
+        </div>
+        <div class="guide-arrow" aria-hidden="true">➜</div>
+        <div class="guide-step">
+          <div class="guide-badge">步驟 3</div>
+          <div class="guide-icon">🎉</div>
+          <div class="guide-title">互動與管理名單</div>
+          <div class="guide-desc">上方可看 <strong>🎤 歌詞</strong>、<strong>✨ 八視角館</strong>、<strong>🎉 撒花</strong>；打錯字可點 <strong>✏️ 更改名字</strong> 或 <strong>🗂️ 刪減管理</strong>。</div>
+        </div>
+        <div class="guide-arrow" aria-hidden="true">➜</div>
+        <div class="guide-step">
+          <div class="guide-badge">步驟 4</div>
+          <div class="guide-icon">🎚️</div>
+          <div class="guide-title">調整進度與季節</div>
+          <div class="guide-desc">左下角可拉時間軸與音量；右下角可切換 <strong>🌸春／☀️夏／🍂秋／❄️冬</strong> 背景特效。</div>
+        </div>
+      </div>
+      <div class="guide-tip">💡 小提醒：歌曲唱完後會停留 <strong>8 秒</strong> 讓你看完整結營字卡，接著自動從頭再唱一輪！</div>
     </div>
   </div>
 

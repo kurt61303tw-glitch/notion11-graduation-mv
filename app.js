@@ -1495,6 +1495,8 @@ document.getElementById('btn-roster')?.addEventListener('click', () => document.
 document.getElementById('btn-write')?.addEventListener('click', () => document.getElementById('modal-write').classList.add('open'));
 document.getElementById('btn-gallery')?.addEventListener('click', () => document.getElementById('modal-gallery').classList.add('open'));
 document.getElementById('btn-lyrics')?.addEventListener('click', () => document.getElementById('modal-lyrics').classList.add('open'));
+document.getElementById('btn-guide')?.addEventListener('click', () => document.getElementById('modal-guide').classList.add('open'));
+document.getElementById('btn-intro-guide')?.addEventListener('click', () => document.getElementById('modal-guide').classList.add('open'));
 
 document.querySelectorAll('[data-close]').forEach(btn => {
   btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.remove('open'));
