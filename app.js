@@ -726,21 +726,45 @@ function updateSync() {
   lyricFill.style.setProperty('--pct', `${pct.toFixed(1)}%`);
 }
 
-// Canvas 藍金火焰與彩帶特效
+// Canvas 四季自然畢業旅行特效（春櫻花瓣 / 夏夜螢火 / 秋楓葉落 / 冬日初雪）
+let currentSeason = localStorage.getItem('notion11_season') || 'spring';
+function applySeason(season) {
+  currentSeason = ['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'spring';
+  document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
+  document.body.classList.add(`season-${currentSeason}`);
+  document.querySelectorAll('.season-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.season === currentSeason);
+  });
+  try { localStorage.setItem('notion11_season', currentSeason); } catch {}
+}
+
+document.querySelectorAll('.season-btn').forEach(btn => {
+  btn.addEventListener('click', () => applySeason(btn.dataset.season));
+});
+applySeason(currentSeason);
+
 const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
 let W = (canvas.width = window.innerWidth);
 let H = (canvas.height = window.innerHeight);
 window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-const flameParticles = Array.from({ length: 65 }, () => ({
-  x: Math.random() * W, y: Math.random() * H, r: 1.6 + Math.random() * 3.4,
-  vy: 0.55 + Math.random() * 1.2, phase: Math.random() * Math.PI * 2, isGold: Math.random() > 0.48
+const natureParticles = Array.from({ length: 56 }, () => ({
+  x: Math.random() * W,
+  y: Math.random() * H,
+  size: 4 + Math.random() * 6,
+  vy: 0.45 + Math.random() * 0.95,
+  vx: -0.35 + Math.random() * 0.7,
+  rot: Math.random() * Math.PI * 2,
+  vrot: (Math.random() - 0.5) * 0.025,
+  phase: Math.random() * Math.PI * 2,
+  alpha: 0.35 + Math.random() * 0.48,
+  tint: Math.random()
 }));
 const confettiParticles = [];
 
 function burstConfetti(count = 60) {
-  const colors = ['#38bdf8', '#fbbf24', '#f472b6', '#34d399', '#c084fc', '#ffffff'];
+  const colors = ['#38bdf8', '#f472b6', '#34d399', '#c084fc', '#fde68a', '#ffffff'];
   for (let i = 0; i < count; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.7;
     const speed = 5 + Math.random() * 10;
@@ -756,26 +780,96 @@ function burstConfetti(count = 60) {
 
 function drawCanvas(now) {
   ctx.clearRect(0, 0, W, H);
-  // 速度線
+
+  // 遠方自然山巒／海灣剪影（柔和畢業旅行風景氛圍）
   ctx.save();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
-  ctx.lineWidth = 1.4;
-  for (let i = 0; i < 14; i++) {
-    const x = ((now * 0.3 + i * 140) % (W + 300)) - 150;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - 180, H); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  for (let x = 0; x <= W + 40; x += 40) {
+    const hill = Math.sin(x * 0.0032 + 0.8) * 34 + Math.cos(x * 0.0075) * 18;
+    ctx.lineTo(x, H - 72 - hill);
   }
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fillStyle = currentSeason === 'spring'
+    ? 'rgba(30, 27, 56, 0.32)'
+    : currentSeason === 'summer'
+    ? 'rgba(8, 36, 56, 0.36)'
+    : currentSeason === 'autumn'
+    ? 'rgba(42, 22, 30, 0.36)'
+    : 'rgba(18, 34, 54, 0.36)';
+  ctx.fill();
   ctx.restore();
 
-  // 柔和星光與冰藍光粒（無金黃色）
-  flameParticles.forEach(p => {
-    p.y -= p.vy;
-    p.x += Math.sin(now * 0.0025 + p.phase) * 1.1;
-    if (p.y < -15) { p.y = H + 15; p.x = Math.random() * W; }
-    const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
-    g.addColorStop(0, p.isGold ? 'rgba(224, 242, 254, 0.7)' : 'rgba(125, 211, 252, 0.72)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fill();
+  // 四季自然飄落粒子
+  natureParticles.forEach(p => {
+    if (currentSeason === 'spring') {
+      // 🌸 春・自然櫻花花瓣飄落
+      p.y += p.vy * 0.85;
+      p.x += Math.sin(now * 0.0012 + p.phase) * 0.85 + 0.3;
+      p.rot += p.vrot;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      if (p.x > W + 20) p.x = -20;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, 0.62 + 0.32 * Math.sin(now * 0.002 + p.phase));
+      ctx.fillStyle = p.tint > 0.45
+        ? `rgba(255, 209, 226, ${p.alpha})`
+        : `rgba(255, 236, 244, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size);
+      ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.6, p.size * 0.8, p.size * 0.7, 0, p.size);
+      ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.7, -p.size * 0.9, -p.size * 0.6, 0, -p.size);
+      ctx.fill();
+      ctx.restore();
+    } else if (currentSeason === 'summer') {
+      // 🌊 夏・柔和海風螢火蟲與星光微點
+      p.y -= p.vy * 0.35;
+      p.x += Math.sin(now * 0.0015 + p.phase) * 0.7;
+      if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
+      const pulse = 0.55 + 0.45 * Math.sin(now * 0.003 + p.phase);
+      const r = p.size * 0.7;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
+      g.addColorStop(0, p.tint > 0.5 ? `rgba(153, 246, 228, ${p.alpha * pulse})` : `rgba(186, 230, 253, ${p.alpha * pulse})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (currentSeason === 'autumn') {
+      // 🍁 秋・溫柔楓紅落葉旋落
+      p.y += p.vy * 0.95;
+      p.x += Math.sin(now * 0.0014 + p.phase) * 1.1 + 0.35;
+      p.rot += p.vrot * 1.4;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      if (p.x > W + 20) p.x = -20;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.tint > 0.5
+        ? `rgba(248, 113, 113, ${p.alpha * 0.88})`
+        : `rgba(251, 146, 100, ${p.alpha * 0.85})`;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size * 1.2);
+      ctx.quadraticCurveTo(p.size * 0.95, 0, 0, p.size * 1.2);
+      ctx.quadraticCurveTo(-p.size * 0.95, 0, 0, -p.size * 1.2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      // ❄️ 冬・靜謐柔和初雪緩慢飄落
+      p.y += p.vy * 0.62;
+      p.x += Math.sin(now * 0.001 + p.phase) * 0.6;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+      const r = p.size * 0.48;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
+      g.addColorStop(0, `rgba(240, 249, 255, ${p.alpha})`);
+      g.addColorStop(1, 'rgba(240, 249, 255, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
 
   // 彩帶

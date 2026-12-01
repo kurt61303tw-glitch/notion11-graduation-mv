@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@600;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=3" />
 </head>
-<body>
+<body class="season-spring">
   <div id="bg-gradient"></div>
   <canvas id="fx-canvas"></canvas>
   <div id="transition-wipe"></div>
@@ -126,7 +126,15 @@
         <button class="mini-btn" id="btn-auto-vol" title="開啟後會在開頭與結尾自動淡入淡出">🎚️ 自動調音量：關</button>
         <button class="mini-btn" id="btn-offset-minus">歌詞 -0.5s</button>
         <button class="mini-btn" id="btn-offset-plus">歌詞 +0.5s</button>
-        <span class="time-label" id="offset-display" style="min-width:auto;font-size:0.74rem;">同步: 0.0s</span>
+        <span class="time-label" id="offset-display" style="min-width:auto;font-size:0.78rem;">同步: 0.0s</span>
+      </div>
+      <div class="ctrl-group">
+        <div class="season-bar" aria-label="四季自然背景切換">
+          <button type="button" class="season-btn active" data-season="spring">🌸 春櫻</button>
+          <button type="button" class="season-btn" data-season="summer">🌊 夏夜</button>
+          <button type="button" class="season-btn" data-season="autumn">🍁 秋楓</button>
+          <button type="button" class="season-btn" data-season="winter">❄️ 冬雪</button>
+        </div>
       </div>
     </div>
   </footer>
@@ -143,6 +151,14 @@
         <img src="assets/chars/pikmin/pose_0.png?v=3" alt="皮克敏" />
       </div>
       <div class="intro-kicker">🔥 歡樂 KTV 派對｜2026.10.22 — 2026.12.01 結營畢業典禮</div>
+      <div style="margin-bottom:8px;">
+        <div class="season-bar" aria-label="大廳四季背景切換">
+          <button type="button" class="season-btn active" data-season="spring">🌸 春・櫻花</button>
+          <button type="button" class="season-btn" data-season="summer">🌊 夏・海夜</button>
+          <button type="button" class="season-btn" data-season="autumn">🍁 秋・楓葉</button>
+          <button type="button" class="season-btn" data-season="winter">❄️ 冬・初雪</button>
+        </div>
+      </div>
       <h1 class="intro-title">《我在島上漂流》</h1>
 
       <div class="intro-grid">
