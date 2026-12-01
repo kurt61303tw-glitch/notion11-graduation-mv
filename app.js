@@ -649,7 +649,7 @@ const offsetDisplay = document.getElementById('offset-display');
 
 let currentSceneId = -1;
 let currentLyricIdx = -1;
-let lyricOffset = 0.0;
+let lyricOffset = parseFloat(localStorage.getItem('notion11_lyric_offset') || '0.2') || 0.2;
 let spinTick = 0;
 
 // 60FPS 高精度音訊時鐘補間（解決瀏覽器 audio.currentTime 每 200ms 才跳動一次導致快歌卡頓、突然追上的問題）
@@ -743,16 +743,23 @@ function updateSync(now = performance.now()) {
   }
   const cur = LYRICS[idx];
   const nxt = LYRICS[idx + 1];
+  const lyricWrap = document.querySelector('.lyric-line-main');
   if (idx !== currentLyricIdx) {
     currentLyricIdx = idx;
-    if (lyricFill) lyricFill.style.display = 'none';
     if (cur.isBgm) {
+      if (lyricWrap) {
+        lyricWrap.style.background = 'transparent';
+        lyricWrap.style.setProperty('--pct', '0%');
+      }
+      if (lyricFill) lyricFill.style.display = 'none';
       lyricBase.innerHTML = `<span class="bgm-caption"><span class="bgm-tag">${escapeHtml(cur.bgmLabel || '🎵 配樂')}</span><span>${escapeHtml(cur.text)}</span></span>`;
     } else {
-      const chars = Array.from(cur.text);
-      lyricBase.innerHTML = chars.map(ch =>
-        ch === ' ' ? `<span class="k-char space"> </span>` : `<span class="k-char">${escapeHtml(ch)}</span>`
-      ).join('');
+      if (lyricWrap) lyricWrap.style.background = '';
+      if (lyricFill) {
+        lyricFill.style.display = '';
+        lyricFill.textContent = cur.text;
+      }
+      lyricBase.textContent = cur.text;
     }
     const nxtLabel = nxt ? (nxt.isBgm ? `即將進入：${nxt.bgmLabel}` : `下一句歌詞：${nxt.text}`) : '✨ 2026.12.01・第十一屆 Notion 訓練營結營快樂 ✨';
     lyricNext.textContent = nxtLabel;
@@ -761,31 +768,11 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 依照逐詞分段 (segs) 精準計算目前唱到第幾個字，逐字點亮！
-  const totalChars = Array.from(cur.text).length;
-  let litCount = 0;
-  if (cur.segs && cur.segs.length > 0) {
-    for (const [s0, s1, c0, c1] of cur.segs) {
-      if (t >= s1) {
-        litCount = c1;
-      } else if (t >= s0) {
-        const frac = (t - s0) / Math.max(0.15, s1 - s0);
-        litCount = c0 + Math.ceil(frac * (c1 - c0));
-        break;
-      } else {
-        break;
-      }
-    }
-  } else {
-    const frac = Math.min(1, Math.max(0, (t - cur.t) / Math.max(0.5, cur.end - cur.t)));
-    litCount = Math.ceil(frac * totalChars);
-  }
-
-  const spans = lyricBase.querySelectorAll('.k-char');
-  spans.forEach((sp, i) => {
-    sp.classList.toggle('lit', i < litCount);
-    sp.classList.toggle('now', i === litCount - 1 && litCount > 0 && litCount <= totalChars);
-  });
+  // 平滑 60FPS 跑馬燈光掃（背景色＋亮白字體連續推進）
+  const pct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
+  const pctStr = `${pct.toFixed(2)}%`;
+  if (lyricWrap) lyricWrap.style.setProperty('--pct', pctStr);
+  if (lyricFill) lyricFill.style.setProperty('--pct', pctStr);
 }
 
 // Canvas 固定視覺背景（不自動輪播變色；如需更換季節可由右下角手動點選）
@@ -1245,13 +1232,19 @@ btnAutoVol?.addEventListener('click', () => {
 
 seekBar?.addEventListener('input', () => { audio.currentTime = parseFloat(seekBar.value); updateSync(); });
 
+function updateOffsetUi() {
+  if (offsetDisplay) offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
+  try { localStorage.setItem('notion11_lyric_offset', String(lyricOffset)); } catch {}
+}
+updateOffsetUi();
+
 document.getElementById('btn-offset-minus')?.addEventListener('click', () => {
-  lyricOffset = Math.round((lyricOffset - 0.5) * 10) / 10;
-  offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
+  lyricOffset = Math.round((lyricOffset - 0.2) * 10) / 10;
+  updateOffsetUi();
 });
 document.getElementById('btn-offset-plus')?.addEventListener('click', () => {
-  lyricOffset = Math.round((lyricOffset + 0.5) * 10) / 10;
-  offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
+  lyricOffset = Math.round((lyricOffset + 0.2) * 10) / 10;
+  updateOffsetUi();
 });
 
 document.getElementById('btn-fireworks')?.addEventListener('click', () => burstConfetti(90));
