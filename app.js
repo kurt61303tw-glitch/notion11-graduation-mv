@@ -55,9 +55,9 @@ const CHARACTERS = [
 ];
 const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
-// 2. 完整歌詞時間軸（逐詞分段精準對拍，支援逐字點亮與氣口停頓）
+// 2. 完整歌詞時間軸（逐詞分段精準對拍；isBgm: true 標註為純配樂／旁白，與歌詞明顯區隔）
 const LYRICS = [
-  { t: 0.0,   end: 10.7,  text: '♪ 2026.10.22 — 2026.12.01・第十一屆 Notion 訓練營 ♪' },
+  { t: 0.0,   end: 10.7,  isBgm: true, bgmLabel: '🎸 前奏配樂', text: '2026.10.22 — 2026.12.01・第十一屆 Notion 訓練營' },
   // Verse 1
   { t: 10.8,  end: 15.8,  text: '我們都曾有過 面對空白的沉重', segs: [[10.8, 12.8, 0, 6], [13.0, 15.8, 7, 14]] },
   { t: 16.0,  end: 20.6,  text: '關聯迷路的痛 思路寫到頭痛', segs: [[16.0, 18.1, 0, 6], [18.3, 20.6, 7, 13]] },
@@ -76,7 +76,7 @@ const LYRICS = [
   { t: 64.8,  end: 68.9,  text: '維尼熊深夜救援 繳交卡關的沉重', segs: [[64.8, 66.7, 0, 7], [66.8, 68.9, 8, 15]] },
   { t: 69.0,  end: 74.2,  text: '履歷回饋溫柔 接住無助的心', segs: [[69.0, 71.2, 0, 6], [71.4, 74.2, 7, 13]] },
   // Interlude 1
-  { t: 74.3,  end: 96.4,  text: '♪ 歡樂 KTV 派對間奏・第一、二、三小隊全員集結 ♪' },
+  { t: 74.3,  end: 96.4,  isBgm: true, bgmLabel: '🎹 間奏配樂', text: '歡樂 KTV 派對・第一、二、三小隊全員集結' },
   // Chorus 2
   { t: 96.5,  end: 101.5, text: '當我們一起走過 第二小隊的時候', segs: [[96.5, 98.8, 0, 7], [99.0, 101.5, 8, 15]] },
   { t: 102.0, end: 106.8, text: '晉博細緻評語 給了前進的夢', segs: [[102.0, 104.2, 0, 6], [104.4, 106.8, 7, 13]] },
@@ -88,7 +88,7 @@ const LYRICS = [
   { t: 124.2, end: 127.6, text: '你們眼底的溫柔', segs: [[124.2, 126.1, 0, 5], [126.1, 127.6, 5, 7]] },
   { t: 128.0, end: 132.5, text: '在想放棄時給了寄託', segs: [[128.0, 130.1, 0, 5], [130.2, 132.5, 5, 9]] },
   // Interlude 2
-  { t: 132.6, end: 154.9, text: '♪ 翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏 ♪' },
+  { t: 132.6, end: 154.9, isBgm: true, bgmLabel: '🎸 間奏配樂', text: '翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏' },
   // Chorus 3
   { t: 155.0, end: 159.4, text: '過去種種優化的建議 乙放', segs: [[155.0, 157.8, 0, 9], [158.1, 159.4, 10, 12]] },
   { t: 159.8, end: 164.4, text: '木瓜冷笑話和作品分享', segs: [[159.8, 161.8, 0, 5], [162.0, 164.4, 5, 10]] },
@@ -105,7 +105,7 @@ const LYRICS = [
   { t: 200.8, end: 205.2, text: '有多少快樂有你和我', segs: [[200.8, 203.0, 0, 5], [203.1, 205.2, 5, 9]] },
   { t: 205.5, end: 210.5, text: '一起享受 一起感動', segs: [[205.5, 207.8, 0, 4], [208.0, 210.5, 5, 9]] },
   // Finale
-  { t: 210.8, end: 229.1, text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
+  { t: 210.8, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂・結營宣言', text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
 ];
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
@@ -717,14 +717,21 @@ function updateSync() {
   const nxt = LYRICS[idx + 1];
   if (idx !== currentLyricIdx) {
     currentLyricIdx = idx;
-    const chars = Array.from(cur.text);
-    lyricBase.innerHTML = chars.map(ch =>
-      ch === ' ' ? `<span class="k-char space"> </span>` : `<span class="k-char">${escapeHtml(ch)}</span>`
-    ).join('');
     if (lyricFill) lyricFill.style.display = 'none';
-    lyricNext.textContent = nxt ? `下一句：${nxt.text}` : '✨ 2026.12.01・第十一屆 Notion 訓練營結營快樂 ✨';
+    if (cur.isBgm) {
+      lyricBase.innerHTML = `<span class="bgm-caption"><span class="bgm-tag">${escapeHtml(cur.bgmLabel || '🎵 配樂')}</span><span>${escapeHtml(cur.text)}</span></span>`;
+    } else {
+      const chars = Array.from(cur.text);
+      lyricBase.innerHTML = chars.map(ch =>
+        ch === ' ' ? `<span class="k-char space"> </span>` : `<span class="k-char">${escapeHtml(ch)}</span>`
+      ).join('');
+    }
+    const nxtLabel = nxt ? (nxt.isBgm ? `即將進入：${nxt.bgmLabel}` : `下一句歌詞：${nxt.text}`) : '✨ 2026.12.01・第十一屆 Notion 訓練營結營快樂 ✨';
+    lyricNext.textContent = nxtLabel;
     document.querySelectorAll('.lyrics-row').forEach(r => r.classList.toggle('current', Number(r.dataset.idx) === idx));
   }
+
+  if (cur.isBgm) return;
 
   // 依照逐詞分段 (segs) 精準計算目前唱到第幾個字，逐字點亮！
   const totalChars = Array.from(cur.text).length;
