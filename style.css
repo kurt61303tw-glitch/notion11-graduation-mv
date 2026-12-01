@@ -429,7 +429,8 @@ body.season-winter #bg-gradient {
   display: inline-block;
   color: rgba(248, 250, 252, 0.62);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-  transition: color 0.12s ease, text-shadow 0.12s ease, transform 0.12s ease;
+  transition: transform 0.05s linear;
+  will-change: color, transform;
 }
 
 .k-char.space {

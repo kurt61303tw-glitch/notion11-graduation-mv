@@ -652,6 +652,34 @@ let currentLyricIdx = -1;
 let lyricOffset = 0.0;
 let spinTick = 0;
 
+// 60FPS 高精度音訊時鐘補間（解決瀏覽器 audio.currentTime 每 200ms 才跳動一次導致快歌卡頓、突然追上的問題）
+let syncAnchorAudioT = 0;
+let syncAnchorPerf = performance.now();
+
+function resetAudioClockAnchor() {
+  syncAnchorAudioT = audio.currentTime || 0;
+  syncAnchorPerf = performance.now();
+}
+
+audio.addEventListener('play', resetAudioClockAnchor);
+audio.addEventListener('seeked', resetAudioClockAnchor);
+audio.addEventListener('timeupdate', resetAudioClockAnchor);
+
+function getSmoothAudioTime(now) {
+  const raw = audio.currentTime || 0;
+  if (audio.paused || audio.ended) {
+    syncAnchorAudioT = raw;
+    syncAnchorPerf = now;
+    return raw;
+  }
+  if (Math.abs(raw - syncAnchorAudioT) > 0.001) {
+    syncAnchorAudioT = raw;
+    syncAnchorPerf = now;
+  }
+  const elapsed = Math.min(0.28, Math.max(0, (now - syncAnchorPerf) / 1000));
+  return syncAnchorAudioT + elapsed * (audio.playbackRate || 1);
+}
+
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -690,9 +718,9 @@ setInterval(() => {
   });
 }, 340);
 
-function updateSync() {
+function updateSync(now = performance.now()) {
   if (IS_MOBILE_MODE) return;
-  const rawT = audio.currentTime || 0;
+  const rawT = getSmoothAudioTime(now);
   const dur = (!isNaN(audio.duration) && audio.duration > 0) ? audio.duration : 229.07;
   const t = Math.max(0, rawT + lyricOffset);
 
@@ -921,7 +949,7 @@ function drawCanvas(now) {
     ctx.restore();
   }
 
-  updateSync();
+  updateSync(now);
   autoScrollWallColumns(now);
   requestAnimationFrame(drawCanvas);
 }
