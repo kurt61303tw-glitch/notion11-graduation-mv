@@ -89,12 +89,12 @@ const LYRICS = [
   { t: 42.5,  end: 46.9,  text: '小精靈 登記礦礦的雙手' },
   { t: 47.5,  end: 52.1,  text: '暖心陪伴著 旅程的每個角落' },
   // Verse 2（快節奏段落：跑馬燈自動跟著加快；尾句抒情放慢）
-  { t: 53.1,  end: 55.7,  text: '我在島上漂流' },
-  { t: 55.9,  end: 59.5,  text: '無助的時候是凱拉衝來救我' },
-  { t: 59.9,  end: 62.5,  text: 'D.K. 耐心解惑' },
-  { t: 62.9,  end: 65.6,  text: '講評裡點亮迭代靈感' },
-  { t: 65.9,  end: 69.8,  text: '維尼熊深夜救援 繳交卡關的沉重' },
-  { t: 70.1,  end: 75.3,  text: '履歷回饋溫柔 接住無助的心' },
+  { t: 53.3,  end: 55.9,  text: '我在島上漂流' },
+  { t: 56.2,  end: 59.8,  text: '無助的時候是凱拉衝來救我' },
+  { t: 60.1,  end: 62.7,  text: 'D.K. 耐心解惑' },
+  { t: 63.1,  end: 65.8,  text: '講評裡點亮迭代靈感' },
+  { t: 66.1,  end: 70.1,  text: '維尼熊深夜救援 繳交卡關的沉重' },
+  { t: 70.3,  end: 75.5,  text: '履歷回饋溫柔 接住無助的心' },
   // Interlude 1
   { t: 75.4,  end: 97.5,  isBgm: true, bgmLabel: '🎹 間奏配樂', text: '歡樂 KTV 派對・第一、二、三小隊全員集結' },
   // Chorus 2
@@ -120,12 +120,12 @@ const LYRICS = [
   { t: 182.7, end: 186.1, text: '你們 眼底的溫柔' },
   { t: 186.7, end: 191.1, text: '也為我保留心的寄託' },
   // Outro（溫柔慢板收尾）
-  { t: 191.9, end: 196.1, text: '有多少苦痛有你和我' },
-  { t: 196.3, end: 200.9, text: '一起度過 一起承受' },
-  { t: 201.9, end: 206.3, text: '有多少快樂有你和我' },
-  { t: 206.6, end: 211.6, text: '一起享受 一起感動' },
+  { t: 192.2, end: 196.4, text: '有多少苦痛有你和我' },
+  { t: 196.6, end: 201.3, text: '一起度過 一起承受' },
+  { t: 202.2, end: 206.5, text: '有多少快樂有你和我' },
+  { t: 206.8, end: 211.9, text: '一起享受 一起感動' },
   // Finale
-  { t: 211.9, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂・結營宣言', text: '結營不是終點——大家結營之後，我們一定會再次相遇 ✨' }
+  { t: 212.1, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂', text: '結營不是終點，我們一定會再次相遇 ✨' }
 ];
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
@@ -748,6 +748,7 @@ setInterval(() => {
   });
 }, 420);
 
+let isSeeking = false;
 let lastFmtCurrent = '';
 let lastFmtTotal = '';
 function updateSync(now = performance.now()) {
@@ -759,7 +760,7 @@ function updateSync(now = performance.now()) {
   if (!audio.paused) applyAutoVolume(rawT, dur);
 
   seekBar.max = dur;
-  if (document.activeElement !== seekBar) seekBar.value = rawT;
+  if (!isSeeking) seekBar.value = rawT;
   const curStr = fmtTime(rawT);
   if (curStr !== lastFmtCurrent) { lastFmtCurrent = curStr; timeCurrent.textContent = curStr; }
   const totStr = fmtTime(dur);
@@ -1269,7 +1270,10 @@ btnAutoVol?.addEventListener('click', () => {
   }
 });
 
-seekBar?.addEventListener('input', () => { audio.currentTime = parseFloat(seekBar.value); updateSync(); });
+seekBar?.addEventListener('pointerdown', () => { isSeeking = true; });
+seekBar?.addEventListener('pointerup', () => { isSeeking = false; });
+seekBar?.addEventListener('change', () => { isSeeking = false; });
+seekBar?.addEventListener('input', () => { audio.currentTime = parseFloat(seekBar.value); resetAudioClockAnchor(); updateSync(); });
 
 function updateOffsetUi() {
   if (offsetDisplay) offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
