@@ -51,6 +51,60 @@ const CHARACTERS = [
     motion: 'motion-popup', poseSeq: [7, 0, 1, 2, 3, 4, 5, 6],
     raw: `assets/raw/pikmin.jpg${VER}`,
     poses: Array.from({ length: 8 }, (_, i) => `assets/chars/pikmin/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'kayla', name: '凱拉 Kayla', role: '第一小隊助教', team: '第一小隊',
+    motion: 'motion-arc', poseSeq: [0, 1, 2, 1, 0, 7, 6, 7],
+    raw: `assets/raw/kayla.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/kayla/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'dk', name: 'D.K.', role: '第一小隊助教', team: '第一小隊',
+    motion: 'motion-slash', poseSeq: [0, 7, 6, 7, 0, 1, 2, 1],
+    raw: `assets/raw/dk.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/dk/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'winnie', name: '維尼熊', role: '第一小隊助教', team: '第一小隊',
+    motion: 'motion-figure8', poseSeq: [0, 1, 2, 3, 4, 5, 6, 7],
+    raw: `assets/raw/winnie.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/winnie/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'agnes', name: '捲捲 Agnes', role: '第二小隊助教', team: '第二小隊',
+    motion: 'motion-vortex', poseSeq: [0, 2, 4, 6, 1, 7, 0, 1],
+    raw: `assets/raw/agnes.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/agnes/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'jinbo', name: '晉博', role: '第二小隊助教', team: '第二小隊',
+    motion: 'motion-dash', poseSeq: [0, 1, 0, 7, 6, 5, 4, 3],
+    raw: `assets/raw/jinbo.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/jinbo/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'miaomiao', name: '喵喵果', role: '第二小隊助教', team: '第二小隊',
+    motion: 'motion-popup', poseSeq: [7, 0, 1, 2, 3, 4, 5, 6],
+    raw: `assets/raw/miaomiao.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/miaomiao/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'lily', name: '栗栗 Lily', role: '第三小隊助教', team: '第三小隊',
+    motion: 'motion-arc', poseSeq: [0, 1, 2, 3, 4, 5, 6, 7],
+    raw: `assets/raw/lily.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/lily/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'yvonne', name: '乙放 Yvonne', role: '第三小隊助教', team: '第三小隊',
+    motion: 'motion-figure8', poseSeq: [0, 7, 6, 5, 4, 3, 2, 1],
+    raw: `assets/raw/yvonne.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/yvonne/pose_${i}.png${VER}`)
+  },
+  {
+    id: 'cashew', name: '腰果 (GM)', role: '第三小隊助教', team: '第三小隊',
+    motion: 'motion-dash', poseSeq: [0, 1, 2, 1, 0, 7, 6, 7],
+    raw: `assets/raw/cashew.jpg${VER}`,
+    poses: Array.from({ length: 8 }, (_, i) => `assets/chars/cashew/pose_${i}.png${VER}`)
   }
 ];
 const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
@@ -161,11 +215,13 @@ const SCENES = [
     </div>`
   },
   {
-    id: 3, start: 52.0, num: 'SCENE 04', title: '第一小隊・開運小豬',
-    role: 'TEAM 01', name: '開運小豬',
-    render: () => `<div class="char-actor motion-dash">
-      <img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" alt="開運小豬" />
-      <div class="char-label">🐷 第一小隊・開運小豬</div>
+    id: 3, start: 52.0, num: 'SCENE 04', title: '第一小隊・開運小豬與助教群',
+    role: 'TEAM 01', name: '開運小豬・凱拉・D.K.・維尼熊',
+    render: () => `<div class="ensemble-stage team-ensemble">
+      <div class="char-actor motion-dash"><img class="spin-actor" data-char="pig" src="${CHAR_MAP.pig.poses[0]}" alt="開運小豬" /><div class="char-label">🐷 開運小豬</div></div>
+      <div class="char-actor motion-arc" style="animation-delay:0.08s"><img class="spin-actor" data-char="kayla" src="${CHAR_MAP.kayla.poses[0]}" alt="凱拉 Kayla" /><div class="char-label">🌊 凱拉 Kayla</div></div>
+      <div class="char-actor motion-slash" style="animation-delay:0.16s"><img class="spin-actor" data-char="dk" src="${CHAR_MAP.dk.poses[0]}" alt="D.K." /><div class="char-label">✨ D.K.</div></div>
+      <div class="char-actor motion-figure8" style="animation-delay:0.24s"><img class="spin-actor" data-char="winnie" src="${CHAR_MAP.winnie.poses[0]}" alt="維尼熊" /><div class="char-label">🍯 維尼熊</div></div>
     </div>`
   },
   {
@@ -178,21 +234,22 @@ const SCENES = [
     </div>`
   },
   {
-    id: 5, start: 96.5, num: 'SCENE 05', title: '第二小隊・龍捲貓',
-    role: 'TEAM 02', name: '龍捲貓',
-    render: () => `<div class="char-actor motion-vortex">
-      <img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" />
-      <div class="char-label">🐱 第二小隊・龍捲貓</div>
+    id: 5, start: 96.5, num: 'SCENE 05', title: '第二小隊・龍捲貓與助教群',
+    role: 'TEAM 02', name: '龍捲貓・捲捲・晉博・喵喵果',
+    render: () => `<div class="ensemble-stage team-ensemble">
+      <div class="char-actor motion-vortex"><img class="spin-actor" data-char="cat" src="${CHAR_MAP.cat.poses[0]}" alt="龍捲貓" /><div class="char-label">🐱 龍捲貓</div></div>
+      <div class="char-actor motion-arc" style="animation-delay:0.08s"><img class="spin-actor" data-char="agnes" src="${CHAR_MAP.agnes.poses[0]}" alt="捲捲 Agnes" /><div class="char-label">🎮 捲捲 Agnes</div></div>
+      <div class="char-actor motion-dash" style="animation-delay:0.16s"><img class="spin-actor" data-char="jinbo" src="${CHAR_MAP.jinbo.poses[0]}" alt="晉博" /><div class="char-label">🎨 晉博</div></div>
+      <div class="char-actor motion-popup" style="animation-delay:0.24s"><img class="spin-actor" data-char="miaomiao" src="${CHAR_MAP.miaomiao.poses[0]}" alt="喵喵果" /><div class="char-label">🧸 喵喵果</div></div>
     </div>`
   },
   {
     id: 6, start: 118.2, num: 'SCENE 06', title: '漂流的盡頭・是助教的寬容',
-    role: 'CLIMAX', name: '教學團隊致敬',
-    render: () => `<div class="ensemble-stage">
-      <div class="char-actor motion-slash"><img class="spin-actor" data-char="raymond" src="${CHAR_MAP.raymond.poses[0]}" /><div class="char-label">雷蒙</div></div>
-      <div class="char-actor motion-arc"><img class="spin-actor" data-char="yuzu" src="${CHAR_MAP.yuzu.poses[0]}" /><div class="char-label">柚子</div></div>
-      <div class="char-actor motion-figure8"><img class="spin-actor" data-char="elf" src="${CHAR_MAP.elf.poses[0]}" /><div class="char-label">小精靈</div></div>
-    </div>`
+    role: 'CLIMAX', name: '教學團隊與九位助教致敬',
+    render: () => `<div class="ensemble-stage">${['raymond','yuzu','elf','kayla','dk','winnie','agnes','jinbo','miaomiao','lily','yvonne','cashew'].map((id, i) => {
+      const c = CHAR_MAP[id];
+      return `<div class="char-actor ${c.motion}" style="animation-delay:${i * 0.06}s"><img class="spin-actor" data-char="${c.id}" src="${c.poses[0]}" alt="${c.name}" /><div class="char-label">${c.name}</div></div>`;
+    }).join('')}</div>`
   },
   {
     id: 7, start: 132.6, num: 'INTERLUDE 02', title: '畢業紀念膠捲・全員珍藏',
@@ -203,11 +260,13 @@ const SCENES = [
     }
   },
   {
-    id: 8, start: 155.0, num: 'SCENE 07', title: '第三小隊・皮克敏',
-    role: 'TEAM 03', name: '皮克敏',
-    render: () => `<div class="char-actor motion-popup">
-      <img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克敏" />
-      <div class="char-label">🌱 第三小隊・皮克敏</div>
+    id: 8, start: 155.0, num: 'SCENE 07', title: '第三小隊・皮克敏與助教群',
+    role: 'TEAM 03', name: '皮克敏・栗栗・乙放・腰果',
+    render: () => `<div class="ensemble-stage team-ensemble">
+      <div class="char-actor motion-popup"><img class="spin-actor" data-char="pikmin" src="${CHAR_MAP.pikmin.poses[0]}" alt="皮克敏" /><div class="char-label">🌱 皮克敏</div></div>
+      <div class="char-actor motion-arc" style="animation-delay:0.08s"><img class="spin-actor" data-char="lily" src="${CHAR_MAP.lily.poses[0]}" alt="栗栗 Lily" /><div class="char-label">⛰️ 栗栗 Lily</div></div>
+      <div class="char-actor motion-figure8" style="animation-delay:0.16s"><img class="spin-actor" data-char="yvonne" src="${CHAR_MAP.yvonne.poses[0]}" alt="乙放 Yvonne" /><div class="char-label">🐻 乙放 Yvonne</div></div>
+      <div class="char-actor motion-dash" style="animation-delay:0.24s"><img class="spin-actor" data-char="cashew" src="${CHAR_MAP.cashew.poses[0]}" alt="腰果 (GM)" /><div class="char-label">🏍️ 腰果 (GM)</div></div>
     </div>`
   },
   {
@@ -610,15 +669,28 @@ if (window.EMBEDDED_SONG_DATA_URI) {
 } else {
   audio.src = 'assets/song.mp3';
 }
-audio.loop = true;
+audio.loop = false;
 audio.volume = baseVolume;
 audio.muted = false;
 
+let loopDelayTimer = null;
+function clearLoopDelayTimer() {
+  if (loopDelayTimer) {
+    clearTimeout(loopDelayTimer);
+    loopDelayTimer = null;
+  }
+}
+
 audio.addEventListener('ended', () => {
-  currentSceneId = -1;
-  currentLyricIdx = -1;
-  audio.currentTime = 0;
-  audio.play().catch(() => {});
+  clearLoopDelayTimer();
+  btnPlay.textContent = '⏳ 結營字卡展示中（8秒後重播）';
+  loopDelayTimer = setTimeout(() => {
+    loopDelayTimer = null;
+    currentSceneId = -1;
+    currentLyricIdx = -1;
+    audio.currentTime = 0;
+    playAudio();
+  }, 8000);
 });
 
 function applyAutoVolume(t, dur) {
@@ -1277,11 +1349,22 @@ document.getElementById('btn-start-ceremony')?.addEventListener('click', () => {
 });
 
 btnPlay?.addEventListener('click', () => {
-  if (audio.paused) playAudio();
-  else { audio.pause(); btnPlay.textContent = '▶ 繼續播放'; }
+  clearLoopDelayTimer();
+  if (audio.paused) {
+    if (audio.ended) {
+      currentSceneId = -1;
+      currentLyricIdx = -1;
+      audio.currentTime = 0;
+    }
+    playAudio();
+  } else {
+    audio.pause();
+    btnPlay.textContent = '▶ 繼續播放';
+  }
 });
 
 document.getElementById('btn-restart')?.addEventListener('click', () => {
+  clearLoopDelayTimer();
   audio.currentTime = 0;
   currentSceneId = -1;
   currentLyricIdx = -1;

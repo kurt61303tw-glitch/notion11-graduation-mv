@@ -360,14 +360,25 @@ body.season-winter #bg-gradient {
 
 .ensemble-stage {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
-  gap: 10px;
+  gap: 8px 10px;
+  max-width: 920px;
 }
 
 .ensemble-stage .char-actor img {
-  width: clamp(84px, 14vh, 130px);
-  height: clamp(84px, 14vh, 130px);
+  width: clamp(64px, 10.5vh, 104px);
+  height: clamp(64px, 10.5vh, 104px);
+}
+
+.ensemble-stage.team-ensemble {
+  gap: 12px 18px;
+}
+
+.ensemble-stage.team-ensemble .char-actor img {
+  width: clamp(86px, 14vh, 132px);
+  height: clamp(86px, 14vh, 132px);
 }
 
 .triptych-grid {
