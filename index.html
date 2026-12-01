@@ -138,49 +138,55 @@
     </div>
   </footer>
 
-  <!-- 開場首頁：QR Code 掃碼報到 + 即時登入名單 + 點擊繼續播放 MV -->
+  <!-- 開場首頁：中央置中視窗 + 左右畢業校園樹木剪影發光動態特效 -->
   <div id="intro-overlay">
-    <!-- 周圍若隱若現的畢業校園樹木剪影 -->
-    <svg class="intro-campus-bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <!-- 左側畢業校園樹木剪影（柔和微風搖曳＋發光微粒） -->
+    <svg class="intro-tree left" viewBox="0 0 340 900" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
       <defs>
-        <radialGradient id="moonGlow" cx="50%" cy="22%" r="52%">
-          <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#050914" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="treeFadeL" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.9" />
-          <stop offset="100%" stop-color="#0f1f3a" stop-opacity="0.15" />
-        </linearGradient>
-        <linearGradient id="treeFadeR" x1="100%" y1="0%" x2="0%" y2="0%">
-          <stop offset="0%" stop-color="#2c2a4a" stop-opacity="0.9" />
-          <stop offset="100%" stop-color="#0f1f3a" stop-opacity="0.15" />
+        <linearGradient id="treeGradL" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#142d4c" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#0a162b" stop-opacity="0.2" />
         </linearGradient>
       </defs>
-      <rect width="1440" height="900" fill="url(#moonGlow)" />
-      <!-- 左側校園大樹與垂枝剪影 -->
-      <path d="M-20,900 L-20,120 Q80,140 160,210 Q105,250 135,340 Q210,320 265,390 Q190,440 165,540 Q120,680 140,900 Z" fill="url(#treeFadeL)" />
-      <g fill="#38bdf8" fill-opacity="0.22">
-        <circle cx="95" cy="180" r="88" /><circle cx="195" cy="230" r="68" /><circle cx="60" cy="310" r="76" />
-        <circle cx="245" cy="140" r="56" /><circle cx="150" cy="95" r="74" /><circle cx="310" cy="85" r="46" />
+      <path d="M-10,900 L-10,120 Q85,155 170,220 Q110,270 135,360 Q205,345 255,415 Q175,470 140,585 Q95,720 115,900 Z" fill="url(#treeGradL)" />
+      <g fill="#38bdf8" fill-opacity="0.24">
+        <circle cx="85" cy="185" r="88" /><circle cx="185" cy="240" r="68" />
+        <circle cx="55" cy="325" r="76" /><circle cx="145" cy="95" r="72" />
+        <circle cx="240" cy="145" r="54" />
       </g>
-      <path d="M0,190 Q140,170 285,225 M30,270 Q150,245 250,295 M0,115 Q190,100 350,155" stroke="#7dd3fc" stroke-opacity="0.24" stroke-width="3" fill="none" stroke-linecap="round" />
-      <!-- 右側校園大樹與櫻花枝剪影 -->
-      <path d="M1460,900 L1460,110 Q1350,145 1270,220 Q1325,260 1295,355 Q1225,335 1175,405 Q1250,455 1275,555 Q1320,690 1300,900 Z" fill="url(#treeFadeR)" />
-      <g fill="#f4b6cd" fill-opacity="0.2">
-        <circle cx="1340" cy="175" r="90" /><circle cx="1235" cy="235" r="70" /><circle cx="1375" cy="315" r="78" />
-        <circle cx="1185" cy="135" r="56" /><circle cx="1285" cy="90" r="72" /><circle cx="1120" cy="85" r="44" />
+      <path d="M0,195 Q135,170 270,235 M20,290 Q145,260 245,315 M0,115 Q180,98 310,160" stroke="#7dd3fc" stroke-opacity="0.42" stroke-width="2.6" fill="none" stroke-linecap="round" />
+      <g fill="#bae6fd">
+        <circle class="tree-firefly" cx="120" cy="175" r="4.2" />
+        <circle class="tree-firefly d1" cx="215" cy="230" r="3.4" />
+        <circle class="tree-firefly d2" cx="85" cy="315" r="3.8" />
+        <circle class="tree-firefly d3" cx="255" cy="150" r="3" />
+        <circle class="tree-firefly d1" cx="170" cy="395" r="3.2" />
+        <circle class="tree-firefly d2" cx="105" cy="520" r="2.8" />
       </g>
-      <path d="M1440,185 Q1295,165 1150,225 M1410,275 Q1285,248 1185,300 M1440,110 Q1250,95 1090,150" stroke="#f9a8d4" stroke-opacity="0.22" stroke-width="3" fill="none" stroke-linecap="round" />
-      <!-- 遠方柔和校園林蔭地平線 -->
-      <path d="M0,900 L0,815 Q180,770 360,810 T720,825 T1080,805 T1440,815 L1440,900 Z" fill="#0d1b34" fill-opacity="0.72" />
-      <!-- 極少數柔和飄浮花瓣微光 -->
-      <g fill="#e0f2fe" fill-opacity="0.35">
-        <ellipse cx="260" cy="460" rx="5" ry="2.5" transform="rotate(-25 260 460)" />
-        <ellipse cx="1180" cy="430" rx="5" ry="2.5" transform="rotate(28 1180 430)" />
-        <ellipse cx="340" cy="280" rx="4" ry="2" transform="rotate(15 340 280)" />
-        <ellipse cx="1110" cy="260" rx="4" ry="2" transform="rotate(-20 1110 260)" />
-        <ellipse cx="190" cy="640" rx="4.5" ry="2.2" transform="rotate(35 190 640)" />
-        <ellipse cx="1245" cy="620" rx="4.5" ry="2.2" transform="rotate(-30 1245 620)" />
+    </svg>
+
+    <!-- 右側畢業校園樹木剪影（柔和微風搖曳＋櫻粉星光微粒） -->
+    <svg class="intro-tree right" viewBox="0 0 340 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="treeGradR" x1="100%" y1="0%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#2a2142" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#0a162b" stop-opacity="0.2" />
+        </linearGradient>
+      </defs>
+      <path d="M350,900 L350,115 Q255,150 170,225 Q230,275 205,365 Q135,350 85,420 Q165,475 200,590 Q245,720 225,900 Z" fill="url(#treeGradR)" />
+      <g fill="#f4b6cd" fill-opacity="0.22">
+        <circle cx="255" cy="180" r="90" /><circle cx="155" cy="245" r="68" />
+        <circle cx="285" cy="325" r="78" /><circle cx="195" cy="95" r="72" />
+        <circle cx="100" cy="140" r="54" />
+      </g>
+      <path d="M340,190 Q205,168 70,235 M320,290 Q195,260 95,315 M340,112 Q160,95 30,158" stroke="#f9a8d4" stroke-opacity="0.42" stroke-width="2.6" fill="none" stroke-linecap="round" />
+      <g fill="#fbcfe8">
+        <circle class="tree-firefly d1" cx="220" cy="175" r="4.2" />
+        <circle class="tree-firefly d2" cx="125" cy="235" r="3.4" />
+        <circle class="tree-firefly d3" cx="255" cy="315" r="3.8" />
+        <circle class="tree-firefly" cx="90" cy="145" r="3" />
+        <circle class="tree-firefly d2" cx="170" cy="400" r="3.2" />
+        <circle class="tree-firefly d3" cx="235" cy="525" r="2.8" />
       </g>
     </svg>
     <div class="intro-box">
