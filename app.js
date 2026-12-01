@@ -726,22 +726,45 @@ function updateSync() {
   lyricFill.style.setProperty('--pct', `${pct.toFixed(1)}%`);
 }
 
-// Canvas 四季自然畢業旅行特效（春櫻花瓣 / 夏夜螢火 / 秋楓葉落 / 冬日初雪）
-let currentSeason = localStorage.getItem('notion11_season') || 'spring';
+// Canvas 四季自然畢業旅行特效（封面維持黑色；登入進入主畫面後自動流轉春夏秋冬）
+const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
+let currentSeason = 'spring';
+let seasonAutoPlaying = true;
+let seasonTimerStarted = false;
+
 function applySeason(season) {
-  currentSeason = ['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'spring';
+  currentSeason = SEASON_ORDER.includes(season) ? season : 'spring';
   document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
   document.body.classList.add(`season-${currentSeason}`);
-  document.querySelectorAll('.season-btn').forEach(btn => {
+  document.querySelectorAll('.season-btn[data-season]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.season === currentSeason);
   });
-  try { localStorage.setItem('notion11_season', currentSeason); } catch {}
 }
 
-document.querySelectorAll('.season-btn').forEach(btn => {
-  btn.addEventListener('click', () => applySeason(btn.dataset.season));
+function startSeasonAutoCycle() {
+  if (seasonTimerStarted) return;
+  seasonTimerStarted = true;
+  applySeason(currentSeason);
+  setInterval(() => {
+    if (!seasonAutoPlaying) return;
+    const nextIdx = (SEASON_ORDER.indexOf(currentSeason) + 1) % SEASON_ORDER.length;
+    applySeason(SEASON_ORDER[nextIdx]);
+  }, 18000); // 每 18 秒柔和切換下一個季節
+}
+
+document.querySelectorAll('.season-btn[data-season]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    applySeason(btn.dataset.season);
+  });
 });
-applySeason(currentSeason);
+
+document.getElementById('btn-season-auto')?.addEventListener('click', e => {
+  seasonAutoPlaying = !seasonAutoPlaying;
+  e.currentTarget.classList.toggle('active', seasonAutoPlaying);
+  e.currentTarget.textContent = seasonAutoPlaying ? '🔄 自動' : '⏸ 固定';
+});
+
+applySeason('spring');
 
 const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
@@ -1146,6 +1169,7 @@ document.getElementById('btn-intro-clear-all')?.addEventListener('click', () => 
 // 大螢幕控制按鈕
 document.getElementById('btn-start-ceremony')?.addEventListener('click', () => {
   document.getElementById('intro-overlay').classList.add('hidden');
+  startSeasonAutoCycle();
   renderScene(SCENES[0]);
   playAudio();
   burstConfetti(70);

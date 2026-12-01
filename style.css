@@ -29,11 +29,12 @@ html, body {
   font-family: var(--font-sans);
 }
 
-/* 四季自然畢業旅行背景（柔和護眼、無刺眼黑底或金黃） */
+/* 四季自然畢業旅行背景（柔和護眼、進入後自動四季平滑流轉） */
 #bg-gradient {
   position: fixed;
   inset: 0;
-  transition: background 1.2s ease;
+  background: #050914;
+  transition: background 1.8s ease;
   z-index: 0;
 }
 
@@ -694,13 +695,12 @@ body.season-winter #bg-gradient {
   font-family: monospace;
 }
 
-/* 開場覆蓋層（半透明自然透出背景風景與飄落花瓣！） */
+/* 開場封面覆蓋層（維持沉穩黑色為主） */
 #intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(12, 18, 34, 0.36);
-  backdrop-filter: blur(3px);
+  background: #050914;
   display: flex;
   align-items: center;
   justify-content: center;
