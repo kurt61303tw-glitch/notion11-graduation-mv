@@ -203,11 +203,12 @@ const SCENES = [
     id: 10, start: 210.8, num: 'FINALE', title: '結營不是終點・約定再相遇',
     role: 'GRADUATION', name: '2026.12.01 畢業快樂',
     render: () => `<div class="finale-card">
-      <h2 class="finale-headline">🎓 第 11 屆 Notion 訓練營・結營快樂！</h2>
-      <p class="finale-promise">
-        這座島嶼的故事暫告一段落，但我們的連結不會斷線。<br />
-        <strong style="color:#fbbf24;">「大家結營之後，我們一定還會在更美好的地方，再次相遇！」</strong>
-      </p>
+      <h2 class="finale-headline">🎓 第十一屆 Notion 訓練營・結營快樂！</h2>
+      <div class="finale-divider"></div>
+      <p class="finale-bridge">這座島嶼的故事暫告一段落，但我們的連結不會斷線。</p>
+      <div class="finale-quote-box">
+        <span class="finale-quote-text">「大家結營之後，我們一定還會在更美好的地方，再次相遇！」</span>
+      </div>
     </div>`
   }
 ];
