@@ -475,27 +475,39 @@ html, body {
   font-family: monospace;
 }
 
-/* 由下往上爬升的視口 */
+/* 由下往上爬升的視口（同時支援右側拉桿自由上下捲動看內容，不影響整體畫面） */
 .col-viewport {
   position: relative;
   flex: 1;
-  overflow: hidden;
-  padding: 0 10px;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 8px 10px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.45) rgba(255, 255, 255, 0.05);
+}
+
+.col-viewport::-webkit-scrollbar {
+  width: 6px;
+}
+
+.col-viewport::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+
+.col-viewport::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.48);
+  border-radius: 999px;
+}
+
+.col-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.85);
 }
 
 .col-track {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 100%;
-  animation: climbUp var(--climb-dur, 24s) linear infinite;
-}
-
-@keyframes climbUp {
-  0% { transform: translateY(0%); }
-  100% { transform: translateY(-100%); }
 }
 
 .msg-card {

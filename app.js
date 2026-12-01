@@ -328,16 +328,15 @@ function renderWallColumns(freshId = null) {
     if (!track) return;
 
     if (list.length === 0) {
-      track.style.animation = 'none';
       track.style.paddingTop = '0';
+      track.style.paddingBottom = '0';
       track.innerHTML = `<div class="empty-wall-hint">尚無${teamLabels[team]}留言<br />請掃描 QR Code 或點「✍️ 現場留言」填寫！</div>`;
       return;
     }
 
-    track.style.animation = '';
-    track.style.paddingTop = '100%';
-    const dur = Math.max(18, list.length * 6.5);
-    track.style.setProperty('--climb-dur', `${dur}s`);
+    // 上下留白讓留言可由下往上平順爬升，同時右側拉桿可自由上下捲動閱讀所有內容
+    track.style.paddingTop = '65%';
+    track.style.paddingBottom = '65%';
 
     track.innerHTML = list.map(m => `
       <div class="msg-card ${m.id === freshId ? 'fresh' : ''}">
@@ -721,6 +720,7 @@ function drawCanvas(now) {
   }
 
   updateSync();
+  autoScrollWallColumns(now);
   requestAnimationFrame(drawCanvas);
 }
 
@@ -1106,6 +1106,38 @@ if (lyricsList) {
       document.getElementById('modal-lyrics').classList.remove('open');
     });
     lyricsList.appendChild(row);
+  });
+}
+
+// 四直欄平滑自動由下往上捲動（不因滑鼠經過暫停；僅在手動拉動右側捲軸或滾輪時暫停該欄 4 秒讓使用者自由閱讀）
+const colPauseUntil = new WeakMap();
+const colScrollPos = new WeakMap();
+document.querySelectorAll('.col-viewport').forEach(vp => {
+  const pauseForManual = () => {
+    colPauseUntil.set(vp, performance.now() + 4000);
+    colScrollPos.set(vp, vp.scrollTop);
+  };
+  vp.addEventListener('wheel', pauseForManual, { passive: true });
+  vp.addEventListener('pointerdown', pauseForManual, { passive: true });
+  vp.addEventListener('touchstart', pauseForManual, { passive: true });
+});
+
+let lastScrollTick = performance.now();
+function autoScrollWallColumns(now) {
+  const dt = Math.min(0.05, (now - lastScrollTick) / 1000);
+  lastScrollTick = now;
+  document.querySelectorAll('.col-viewport').forEach(vp => {
+    const maxScroll = vp.scrollHeight - vp.clientHeight;
+    if (maxScroll <= 12) return;
+    if (now < (colPauseUntil.get(vp) || 0)) {
+      colScrollPos.set(vp, vp.scrollTop);
+      return;
+    }
+    let pos = colScrollPos.has(vp) ? colScrollPos.get(vp) : vp.scrollTop;
+    pos += dt * 26; // 每秒平滑往上爬 26px
+    if (pos >= maxScroll) pos = 0;
+    colScrollPos.set(vp, pos);
+    vp.scrollTop = pos;
   });
 }
 
