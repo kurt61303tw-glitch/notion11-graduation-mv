@@ -524,7 +524,7 @@ body.season-winter #bg-gradient {
   top: 0;
   bottom: 0;
   width: calc((100% - 32px) * var(--pct-ratio, 0));
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.24) 0%, rgba(125, 211, 252, 0.34) 88%, rgba(125, 211, 252, 0) 100%);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.28) 0%, rgba(125, 211, 252, 0.44) 97%, rgba(125, 211, 252, 0) 100%);
   pointer-events: none;
   z-index: 0;
 }

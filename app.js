@@ -148,7 +148,7 @@ function saveCustomLyricsTiming() {
   } catch {}
 }
 
-let sweepSpeedFactor = parseFloat(localStorage.getItem('notion11_sweep_speed') || '1.0') || 1.0;
+let sweepSpeedFactor = parseFloat(localStorage.getItem('notion11_sweep_speed_v2') || '1.22') || 1.22;
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
 const SCENES = [
@@ -1304,11 +1304,11 @@ function updateOffsetUi() {
 }
 updateOffsetUi();
 
-const SPEED_PRESETS = [0.85, 0.92, 1.0, 1.08, 1.18];
+const SPEED_PRESETS = [1.0, 1.1, 1.22, 1.32, 1.45];
 const btnSpeedToggle = document.getElementById('btn-speed-toggle');
 function updateSpeedUi() {
   if (btnSpeedToggle) btnSpeedToggle.textContent = `⚡ 光掃速度：${sweepSpeedFactor.toFixed(2).replace(/0$/, '')}x`;
-  try { localStorage.setItem('notion11_sweep_speed', String(sweepSpeedFactor)); } catch {}
+  try { localStorage.setItem('notion11_sweep_speed_v2', String(sweepSpeedFactor)); } catch {}
 }
 updateSpeedUi();
 btnSpeedToggle?.addEventListener('click', () => {
