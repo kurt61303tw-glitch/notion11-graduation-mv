@@ -760,11 +760,9 @@ function updateSync() {
   });
 }
 
-// Canvas 四季自然畢業旅行特效（封面維持黑色；登入進入主畫面後自動流轉春夏秋冬）
+// Canvas 固定視覺背景（不自動輪播變色；如需更換季節可由右下角手動點選）
 const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
 let currentSeason = 'spring';
-let seasonAutoPlaying = true;
-let seasonTimerStarted = false;
 
 function applySeason(season) {
   currentSeason = SEASON_ORDER.includes(season) ? season : 'spring';
@@ -775,27 +773,8 @@ function applySeason(season) {
   });
 }
 
-function startSeasonAutoCycle() {
-  if (seasonTimerStarted) return;
-  seasonTimerStarted = true;
-  applySeason(currentSeason);
-  setInterval(() => {
-    if (!seasonAutoPlaying) return;
-    const nextIdx = (SEASON_ORDER.indexOf(currentSeason) + 1) % SEASON_ORDER.length;
-    applySeason(SEASON_ORDER[nextIdx]);
-  }, 18000); // 每 18 秒柔和切換下一個季節
-}
-
 document.querySelectorAll('.season-btn[data-season]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    applySeason(btn.dataset.season);
-  });
-});
-
-document.getElementById('btn-season-auto')?.addEventListener('click', e => {
-  seasonAutoPlaying = !seasonAutoPlaying;
-  e.currentTarget.classList.toggle('active', seasonAutoPlaying);
-  e.currentTarget.textContent = seasonAutoPlaying ? '🔄 自動' : '⏸ 固定';
+  btn.addEventListener('click', () => applySeason(btn.dataset.season));
 });
 
 applySeason('spring');
@@ -1203,7 +1182,6 @@ document.getElementById('btn-intro-clear-all')?.addEventListener('click', () => 
 // 大螢幕控制按鈕
 document.getElementById('btn-start-ceremony')?.addEventListener('click', () => {
   document.getElementById('intro-overlay').classList.add('hidden');
-  startSeasonAutoCycle();
   renderScene(SCENES[0]);
   playAudio();
   burstConfetti(70);
