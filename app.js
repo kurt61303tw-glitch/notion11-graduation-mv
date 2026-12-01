@@ -685,17 +685,9 @@ function fmtTime(sec) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-function triggerWipe() {
-  transitionWipe.classList.remove('active');
-  void transitionWipe.offsetWidth;
-  transitionWipe.classList.add('active');
-}
-
 function renderScene(scene) {
   if (currentSceneId === scene.id) return;
-  const isFirst = currentSceneId === -1;
   currentSceneId = scene.id;
-  if (!isFirst) triggerWipe();
   sceneNum.textContent = scene.num;
   sceneTitle.textContent = scene.title;
   calloutRole.textContent = scene.role;
