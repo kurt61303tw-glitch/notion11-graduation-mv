@@ -1186,9 +1186,12 @@ document.getElementById('btn-intro-clear-all')?.addEventListener('click', () => 
   renderWallColumns();
 });
 
-// 大螢幕控制按鈕
+// 大螢幕控制按鈕（按下「▶ 繼續」進入主畫面後，才從頭開始播放音樂並無限循環）
 document.getElementById('btn-start-ceremony')?.addEventListener('click', () => {
   document.getElementById('intro-overlay').classList.add('hidden');
+  audio.currentTime = 0;
+  currentSceneId = -1;
+  currentLyricIdx = -1;
   renderScene(SCENES[0]);
   playAudio();
   burstConfetti(70);
@@ -1414,21 +1417,4 @@ if (!IS_MOBILE_MODE) {
   updateQrDisplay();
   renderScene(SCENES[0]);
   requestAnimationFrame(drawCanvas);
-
-  // 一開啟網頁就嘗試自動播放（若瀏覽器政策要求首次點擊，則任何點擊立即自動開播）
-  const tryAutoPlay = () => {
-    audio.muted = false;
-    audio.play().then(() => {
-      if (btnPlay) btnPlay.textContent = '⏸ 暫停音樂';
-    }).catch(() => {
-      const unlock = () => {
-        if (audio.paused) playAudio();
-        window.removeEventListener('pointerdown', unlock);
-        window.removeEventListener('keydown', unlock);
-      };
-      window.addEventListener('pointerdown', unlock, { once: true });
-      window.addEventListener('keydown', unlock, { once: true });
-    });
-  };
-  tryAutoPlay();
 }
