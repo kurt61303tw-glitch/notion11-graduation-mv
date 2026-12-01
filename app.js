@@ -1114,6 +1114,18 @@ document.getElementById('btn-save-member-edit')?.addEventListener('click', async
   document.getElementById('modal-edit-member').classList.remove('open');
 });
 
+document.getElementById('btn-delete-member-edit')?.addEventListener('click', async () => {
+  if (!editingTarget) return;
+  if (!confirm(`確定要刪除「${editingTarget.name}」的報到姓名嗎？`)) return;
+  const payload = { type: 'delete_member', team: editingTarget.team, name: editingTarget.name };
+  addIncomingMessage(payload, false);
+  if (bc) bc.postMessage({ type: 'wall_msg', payload });
+  try { await fetch(NTFY_BASE, { method: 'POST', body: JSON.stringify(payload) }); } catch {}
+  editingTarget = null;
+  document.getElementById('edit-form-area').style.display = 'none';
+  renderEditMemberList(document.getElementById('edit-search-input')?.value || '');
+});
+
 document.getElementById('btn-intro-update-qr')?.addEventListener('click', () => {
   updateQrDisplay(document.getElementById('intro-qr-url')?.value || '');
 });
