@@ -489,8 +489,8 @@ const audioStatus = document.getElementById('audio-status');
 const btnPlay = document.getElementById('btn-play');
 const btnAutoVol = document.getElementById('btn-auto-vol');
 
-let baseVolume = 0.85;
-let autoVolumeEnabled = true;
+let baseVolume = 1.0;
+let autoVolumeEnabled = false;
 
 // 將真正內嵌的 Base64 音樂注入 <audio>（保證雙擊開啟 100% 有聲音，並預設自動重複循環播放！）
 if (window.EMBEDDED_SONG_DATA_URI) {
@@ -515,19 +515,15 @@ function applyAutoVolume(t, dur) {
     audioStatus.textContent = `音量 ${Math.round(baseVolume * 100)}%`;
     return;
   }
-  let factor = 0.9;
-  if (t < 4.5) {
-    // 前奏柔和漸入
-    factor = 0.25 + (t / 4.5) * 0.65;
-  } else if (dur > 10 && t > dur - 8) {
-    // 結尾柔和淡出
-    factor = Math.max(0.15, ((dur - t) / 8) * 0.9);
-  } else if ((t >= 28 && t <= 66) || (t >= 112 && t <= 128) || (t >= 169 && t <= 204)) {
-    // 副歌高潮自然推滿
-    factor = 1.0;
+  let factor = 0.96;
+  if (t < 2.5) {
+    // 前奏從 85% 順滑推升至 100%，一開始就有清楚音量
+    factor = 0.85 + (t / 2.5) * 0.15;
+  } else if (dur > 10 && t > dur - 6) {
+    // 結尾最後 6 秒柔和淡出
+    factor = Math.max(0.25, ((dur - t) / 6) * 0.95);
   } else {
-    // 主歌與間奏平穩舒適
-    factor = 0.86;
+    factor = 1.0;
   }
   const target = Math.min(1, Math.max(0, baseVolume * factor));
   audio.volume = target;
