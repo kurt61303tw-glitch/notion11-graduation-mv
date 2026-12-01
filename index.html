@@ -125,6 +125,7 @@
         <button class="mini-btn" id="btn-auto-vol" title="開啟後會在開頭與結尾自動淡入淡出">🎚️ 自動調音量：關</button>
         <button class="mini-btn" id="btn-offset-minus">歌詞 -0.2s</button>
         <button class="mini-btn" id="btn-offset-plus">歌詞 +0.2s</button>
+        <button class="mini-btn" id="btn-speed-toggle" title="調整跑馬燈光掃速度配合歌詞快慢">⚡ 光掃速度：1.0x</button>
         <span class="time-label" id="offset-display" style="min-width:auto;font-size:0.78rem;">同步: 0.0s</span>
       </div>
       <div class="ctrl-group">
@@ -325,13 +326,19 @@
     </div>
   </div>
 
-  <!-- 彈窗 4：完整歌詞導覽 -->
+  <!-- 彈窗 4：完整歌詞導覽與單句快慢／起點精準對拍 -->
   <div class="modal-backdrop" id="modal-lyrics">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:860px;">
       <div class="modal-header">
-        <h2>🎤 《我在島上漂流》完整歌詞導覽（點擊跳轉）</h2>
-        <button class="mini-btn" data-close="modal-lyrics">✕ 關閉</button>
+        <h2>🎤 《我在島上漂流》歌詞導覽 ＆ 單句對拍速度微調</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="mini-btn" id="btn-reset-lyrics-timing">↺ 還原預設秒數</button>
+          <button class="mini-btn" data-close="modal-lyrics">✕ 關閉</button>
+        </div>
       </div>
+      <p style="font-size:0.84rem;color:#bae6fd;margin-bottom:10px;">
+        點歌詞文字可跳轉播放；點右側 <strong>「🎯 對齊現在」</strong> 可把該句起點鎖在目前歌聲秒數，點 <strong>「快 / 慢」</strong> 可控制該句跑馬燈快慢速度（自動儲存）。
+      </p>
       <div class="lyrics-list" id="lyrics-list"></div>
     </div>
   </div>

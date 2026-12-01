@@ -128,6 +128,28 @@ const LYRICS = [
   { t: 211.9, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂', text: '結營不是終點，我們一定會再次相遇 ✨' }
 ];
 
+const DEFAULT_LYRICS_TIMING = LYRICS.map(l => ({ t: l.t, end: l.end }));
+const LYRICS_TIMING_KEY = 'notion11_custom_lyrics_timing_v1';
+try {
+  const savedTiming = JSON.parse(localStorage.getItem(LYRICS_TIMING_KEY) || 'null');
+  if (Array.isArray(savedTiming) && savedTiming.length === LYRICS.length) {
+    savedTiming.forEach((item, i) => {
+      if (typeof item.t === 'number' && typeof item.end === 'number') {
+        LYRICS[i].t = item.t;
+        LYRICS[i].end = item.end;
+      }
+    });
+  }
+} catch {}
+
+function saveCustomLyricsTiming() {
+  try {
+    localStorage.setItem(LYRICS_TIMING_KEY, JSON.stringify(LYRICS.map(l => ({ t: l.t, end: l.end }))));
+  } catch {}
+}
+
+let sweepSpeedFactor = parseFloat(localStorage.getItem('notion11_sweep_speed') || '1.0') || 1.0;
+
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
 const SCENES = [
   {
@@ -807,8 +829,9 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 全程 60FPS 絲滑等速連續推進（移除句中煞車減速與強制停頓，徹底消除一頓一衝的卡頓感！）
-  const ratio = Math.min(1, Math.max(0, (t - cur.t) / Math.max(0.4, cur.end - cur.t)));
+  // 全程 60FPS 絲滑連續推進，並支援全域光掃速度倍率與單句快慢微調
+  const lineDur = Math.max(0.4, (cur.end - cur.t) / sweepSpeedFactor);
+  const ratio = Math.min(1, Math.max(0, (t - cur.t) / lineDur));
   const pctStr = `${(ratio * 100).toFixed(2)}%`;
   if (lyricWrap) {
     lyricWrap.style.setProperty('--pct', pctStr);
@@ -1281,6 +1304,19 @@ function updateOffsetUi() {
 }
 updateOffsetUi();
 
+const SPEED_PRESETS = [0.85, 0.92, 1.0, 1.08, 1.18];
+const btnSpeedToggle = document.getElementById('btn-speed-toggle');
+function updateSpeedUi() {
+  if (btnSpeedToggle) btnSpeedToggle.textContent = `⚡ 光掃速度：${sweepSpeedFactor.toFixed(2).replace(/0$/, '')}x`;
+  try { localStorage.setItem('notion11_sweep_speed', String(sweepSpeedFactor)); } catch {}
+}
+updateSpeedUi();
+btnSpeedToggle?.addEventListener('click', () => {
+  const curIdx = SPEED_PRESETS.findIndex(v => Math.abs(v - sweepSpeedFactor) < 0.02);
+  sweepSpeedFactor = SPEED_PRESETS[(curIdx + 1) % SPEED_PRESETS.length];
+  updateSpeedUi();
+});
+
 document.getElementById('btn-offset-minus')?.addEventListener('click', () => {
   lyricOffset = Math.round((lyricOffset - 0.2) * 10) / 10;
   updateOffsetUi();
@@ -1403,21 +1439,63 @@ if (galleryGrid) {
 }
 
 const lyricsList = document.getElementById('lyrics-list');
-if (lyricsList) {
+function renderLyricsModalList() {
+  if (!lyricsList) return;
+  lyricsList.innerHTML = '';
   LYRICS.forEach((line, i) => {
     const row = document.createElement('div');
     row.className = 'lyrics-row';
     row.dataset.idx = i;
-    row.innerHTML = `<span class="lr-time">${fmtTime(line.t)}</span><span>${line.text}</span>`;
-    row.addEventListener('click', () => {
+    row.style.justifyContent = 'space-between';
+    const durSec = Math.max(0.5, line.end - line.t).toFixed(1);
+    row.innerHTML = `
+      <div class="lr-jump" style="display:flex;align-items:center;gap:12px;flex:1;cursor:pointer;">
+        <span class="lr-time">${fmtTime(line.t)} (${line.t.toFixed(1)}s)</span>
+        <span>${escapeHtml(line.text)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+        <button type="button" class="mini-btn lr-snap" title="將這句的出現時間設為目前播放秒數">🎯 對齊現在</button>
+        <button type="button" class="mini-btn lr-faster" title="這句跑馬燈變快 0.3 秒">快</button>
+        <span style="font-family:monospace;font-size:0.74rem;color:#bae6fd;min-width:34px;text-align:center;">${durSec}s</span>
+        <button type="button" class="mini-btn lr-slower" title="這句跑馬燈變慢 0.3 秒">慢</button>
+      </div>
+    `;
+    row.querySelector('.lr-jump').addEventListener('click', () => {
       audio.currentTime = Math.max(0, line.t - lyricOffset);
+      resetAudioClockAnchor();
       document.getElementById('intro-overlay').classList.add('hidden');
       if (audio.paused) playAudio();
-      document.getElementById('modal-lyrics').classList.remove('open');
+    });
+    row.querySelector('.lr-snap').addEventListener('click', e => {
+      e.stopPropagation();
+      const dur = Math.max(0.6, line.end - line.t);
+      line.t = Math.round((audio.currentTime + lyricOffset) * 10) / 10;
+      line.end = Math.round((line.t + dur) * 10) / 10;
+      saveCustomLyricsTiming();
+      renderLyricsModalList();
+    });
+    row.querySelector('.lr-faster').addEventListener('click', e => {
+      e.stopPropagation();
+      line.end = Math.round(Math.max(line.t + 0.6, line.end - 0.3) * 10) / 10;
+      saveCustomLyricsTiming();
+      renderLyricsModalList();
+    });
+    row.querySelector('.lr-slower').addEventListener('click', e => {
+      e.stopPropagation();
+      line.end = Math.round((line.end + 0.3) * 10) / 10;
+      saveCustomLyricsTiming();
+      renderLyricsModalList();
     });
     lyricsList.appendChild(row);
   });
 }
+renderLyricsModalList();
+
+document.getElementById('btn-reset-lyrics-timing')?.addEventListener('click', () => {
+  DEFAULT_LYRICS_TIMING.forEach((d, i) => { LYRICS[i].t = d.t; LYRICS[i].end = d.end; });
+  localStorage.removeItem(LYRICS_TIMING_KEY);
+  renderLyricsModalList();
+});
 
 // 四直欄平滑自動由下往上捲動（不因滑鼠經過暫停；僅在手動拉動右側捲軸或滾輪時暫停該欄 4 秒讓使用者自由閱讀）
 const colPauseUntil = new WeakMap();
