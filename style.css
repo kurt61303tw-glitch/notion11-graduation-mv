@@ -226,8 +226,8 @@ body.season-winter #bg-gradient {
 /* 上半區：MV 角色與 KTV 字幕 */
 #mv-section {
   position: relative;
-  flex: 0 0 46%;
-  min-height: 230px;
+  flex: 0 0 47%;
+  min-height: 242px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -235,7 +235,7 @@ body.season-winter #bg-gradient {
   background: rgba(6, 14, 34, 0.42);
   border: 1px solid rgba(56, 189, 248, 0.2);
   border-radius: 18px;
-  padding: 10px 18px 8px;
+  padding: 8px 18px 10px;
   overflow: hidden;
 }
 
@@ -300,8 +300,8 @@ body.season-winter #bg-gradient {
 }
 
 .char-actor img {
-  width: clamp(110px, 18vh, 172px);
-  height: clamp(110px, 18vh, 172px);
+  width: clamp(96px, 16vh, 152px);
+  height: clamp(96px, 16vh, 152px);
   object-fit: contain;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
   will-change: transform;
@@ -505,10 +505,10 @@ body.season-winter #bg-gradient {
   position: relative;
   display: inline-block;
   max-width: 96%;
-  padding: 5px 18px;
+  padding: 4px 16px;
   border-radius: 12px;
-  background: rgba(8, 18, 40, 0.55);
-  font-size: clamp(1.32rem, 2.6vw, 2.05rem);
+  background: rgba(8, 18, 40, 0.5);
+  font-size: clamp(1.25rem, 2.4vw, 1.9rem);
   font-weight: 900;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -520,10 +520,11 @@ body.season-winter #bg-gradient {
 .lyric-line-main::before {
   content: '';
   position: absolute;
-  inset: 0;
-  width: var(--pct, 0%);
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.28) 0%, rgba(125, 211, 252, 0.42) 100%);
-  border-radius: 12px;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: calc((100% - 32px) * var(--pct-ratio, 0));
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.24) 0%, rgba(125, 211, 252, 0.34) 88%, rgba(125, 211, 252, 0) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -535,8 +536,8 @@ body.season-winter #bg-gradient {
 
 .lyric-fill {
   position: absolute;
-  left: 18px;
-  top: 5px;
+  left: 16px;
+  top: 4px;
   white-space: nowrap;
   color: #ffffff;
   clip-path: inset(0 calc(100% - var(--pct, 0%)) 0 0);

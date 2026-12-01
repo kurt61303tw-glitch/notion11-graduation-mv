@@ -806,32 +806,13 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 平滑 60FPS 跑馬燈光掃：加入柔和加減速曲線 (Sine Ease) 與阻尼平滑，讓換氣停頓像呼吸般自然緩衝不生硬！
-  const totalLen = Math.max(1, Array.from(cur.text).length);
-  let targetPct = 0;
-  if (cur.segs && cur.segs.length > 0) {
-    for (const [s0, s1, c0, c1] of cur.segs) {
-      if (t >= s1) {
-        targetPct = (c1 / totalLen) * 100;
-      } else if (t >= s0) {
-        const linear = Math.min(1, Math.max(0, (t - s0) / Math.max(0.15, s1 - s0)));
-        const sineEase = 0.5 - 0.5 * Math.cos(Math.PI * linear);
-        const smoothFrac = linear * 0.52 + sineEase * 0.48;
-        targetPct = ((c0 + smoothFrac * (c1 - c0)) / totalLen) * 100;
-        break;
-      } else {
-        break;
-      }
-    }
-  } else {
-    targetPct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
+  // 全程 60FPS 絲滑等速連續推進（移除句中煞車減速與強制停頓，徹底消除一頓一衝的卡頓感！）
+  const ratio = Math.min(1, Math.max(0, (t - cur.t) / Math.max(0.4, cur.end - cur.t)));
+  const pctStr = `${(ratio * 100).toFixed(2)}%`;
+  if (lyricWrap) {
+    lyricWrap.style.setProperty('--pct', pctStr);
+    lyricWrap.style.setProperty('--pct-ratio', ratio.toFixed(4));
   }
-
-  // 柔和阻尼跟隨：停頓前自然減速、再啟動時滑順加速
-  const lerpAlpha = Math.min(1, dtLyric * 14);
-  displayedLyricPct += (targetPct - displayedLyricPct) * lerpAlpha;
-  const pctStr = `${Math.min(100, Math.max(0, displayedLyricPct)).toFixed(2)}%`;
-  if (lyricWrap) lyricWrap.style.setProperty('--pct', pctStr);
   if (lyricFill) lyricFill.style.setProperty('--pct', pctStr);
 }
 
