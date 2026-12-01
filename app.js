@@ -75,57 +75,57 @@ function preloadAllCharacterSprites() {
 }
 preloadAllCharacterSprites();
 
-// 2. 完整歌詞時間軸（經實機錄影比對精準校正 +1.1s，依各句快慢節奏自然呈現跑馬燈速度）
+// 2. 完整歌詞時間軸（結合實機錄影校正，使用分段關鍵影格 keys 讓跑馬燈依歌聲快慢自然變速、不搶跑不落後）
 const LYRICS = [
-  { t: 0.0,   end: 11.8,  isBgm: true, bgmLabel: '🎸 前奏配樂', text: '2026.10.22 — 2026.12.01・第十一屆 Notion 訓練營' },
-  // Verse 1（抒情中速）
-  { t: 11.9,  end: 16.9,  text: '我們都曾有過 面對空白的沉重' },
-  { t: 17.1,  end: 21.7,  text: '關聯迷路的痛 思路寫到頭痛' },
-  { t: 22.3,  end: 26.9,  text: '還好有雷蒙點亮 思考需求的脈絡' },
-  { t: 27.3,  end: 31.9,  text: '看見網狀學習 啟動下一個夢' },
-  // Chorus 1（溫暖中速）
-  { t: 32.9,  end: 36.9,  text: '也知道 柚子每～天～守候' },
-  { t: 37.5,  end: 41.7,  text: '早安和金句 不曾停止溫柔' },
-  { t: 42.5,  end: 46.9,  text: '小精靈 登記礦礦的雙手' },
-  { t: 47.5,  end: 52.1,  text: '暖心陪伴著 旅程的每個角落' },
-  // Verse 2（快節奏段落：跑馬燈自動跟著加快；尾句抒情放慢）
-  { t: 53.1,  end: 55.7,  text: '我在島上漂流' },
-  { t: 55.9,  end: 59.5,  text: '無助的時候是凱拉衝來救我' },
-  { t: 59.9,  end: 62.5,  text: 'D.K. 耐心解惑' },
-  { t: 62.9,  end: 65.6,  text: '講評裡點亮迭代靈感' },
-  { t: 65.9,  end: 69.8,  text: '維尼熊深夜救援 繳交卡關的沉重' },
-  { t: 70.1,  end: 75.3,  text: '履歷回饋溫柔 接住無助的心' },
+  { t: 0.0,   end: 11.1,  isBgm: true, bgmLabel: '🎸 前奏配樂', text: '2026.10.22 — 2026.12.01・第十一屆 Notion 訓練營' },
+  // Verse 1（依實機錄影校正起點 11.2s，快詞加速、尾音沉重/頭痛/脈絡/夢放慢）
+  { t: 11.2,  end: 16.2,  text: '我們都曾有過 面對空白的沉重', keys: [[11.2,0],[12.8,6],[13.1,7],[14.4,12],[15.8,14]] },
+  { t: 16.3,  end: 21.3,  text: '關聯迷路的痛 思路寫到頭痛', keys: [[16.3,0],[18.2,6],[18.5,7],[19.8,11],[20.9,13]] },
+  { t: 21.4,  end: 26.4,  text: '還好有雷蒙點亮 思考需求的脈絡', keys: [[21.4,0],[23.4,7],[23.7,8],[25.1,13],[26.1,15]] },
+  { t: 26.5,  end: 31.6,  text: '看見網狀學習 啟動下一個夢', keys: [[26.5,0],[28.5,6],[28.8,7],[30.2,11],[31.3,13]] },
+  // Chorus 1
+  { t: 31.9,  end: 36.4,  text: '也知道 柚子每～天～守候', keys: [[31.9,0],[32.9,3],[33.2,4],[34.8,9],[36.1,12]] },
+  { t: 36.6,  end: 41.2,  text: '早安和金句 不曾停止溫柔', keys: [[36.6,0],[38.2,5],[38.5,6],[39.8,10],[40.9,12]] },
+  { t: 41.5,  end: 46.2,  text: '小精靈 登記礦礦的雙手', keys: [[41.5,0],[42.6,3],[42.9,4],[44.5,9],[45.9,11]] },
+  { t: 46.5,  end: 51.6,  text: '暖心陪伴著 旅程的每個角落', keys: [[46.5,0],[48.2,5],[48.5,6],[50.0,11],[51.3,13]] },
+  // Verse 2（快節奏段落：跟隨快速歌詞加速推進）
+  { t: 52.3,  end: 55.1,  text: '我在島上漂流', keys: [[52.3,0],[53.5,4],[54.8,6]] },
+  { t: 55.2,  end: 59.0,  text: '無助的時候是凱拉衝來救我', keys: [[55.2,0],[56.7,5],[58.7,12]] },
+  { t: 59.2,  end: 62.0,  text: 'D.K. 耐心解惑', keys: [[59.2,0],[60.1,4],[60.3,5],[61.7,9]] },
+  { t: 62.2,  end: 65.1,  text: '講評裡點亮迭代靈感', keys: [[62.2,0],[63.5,5],[64.9,9]] },
+  { t: 65.2,  end: 69.3,  text: '維尼熊深夜救援 繳交卡關的沉重', keys: [[65.2,0],[67.1,7],[67.3,8],[69.0,15]] },
+  { t: 69.4,  end: 74.6,  text: '履歷回饋溫柔 接住無助的心', keys: [[69.4,0],[71.5,6],[71.8,7],[74.2,13]] },
   // Interlude 1
-  { t: 75.4,  end: 97.5,  isBgm: true, bgmLabel: '🎹 間奏配樂', text: '歡樂 KTV 派對・第一、二、三小隊全員集結' },
+  { t: 74.7,  end: 96.7,  isBgm: true, bgmLabel: '🎹 間奏配樂', text: '歡樂 KTV 派對・第一、二、三小隊全員集結' },
   // Chorus 2
-  { t: 97.6,  end: 102.6, text: '當我們一起走過 第二小隊的時候' },
-  { t: 103.1, end: 107.9, text: '晉博細緻評語 給了前進的夢' },
-  { t: 108.7, end: 113.3, text: '一直到 喵喵果指出盲點' },
-  { t: 113.7, end: 118.3, text: '捲捲的批改 耐心伴我向前走' },
-  // Verse 3（深情放慢）
-  { t: 119.3, end: 121.8, text: '我在島上漂流' },
-  { t: 121.9, end: 125.0, text: '漂流的盡頭就是助教的寬容' },
-  { t: 125.3, end: 128.7, text: '你們眼底的溫柔' },
-  { t: 129.1, end: 133.6, text: '在想放棄時給了寄託' },
+  { t: 96.8,  end: 101.9, text: '當我們一起走過 第二小隊的時候', keys: [[96.8,0],[99.0,7],[99.3,8],[101.6,15]] },
+  { t: 102.3, end: 107.2, text: '晉博細緻評語 給了前進的夢', keys: [[102.3,0],[104.5,6],[104.8,7],[106.9,13]] },
+  { t: 107.9, end: 112.6, text: '一直到 喵喵果指出盲點', keys: [[107.9,0],[109.1,3],[109.4,4],[112.3,11]] },
+  { t: 112.9, end: 117.6, text: '捲捲的批改 耐心伴我向前走', keys: [[112.9,0],[114.8,5],[115.1,6],[117.3,13]] },
+  // Verse 3（深情慢板）
+  { t: 118.5, end: 121.2, text: '我在島上漂流', keys: [[118.5,0],[119.7,4],[120.9,6]] },
+  { t: 121.3, end: 124.4, text: '漂流的盡頭就是助教的寬容', keys: [[121.3,0],[122.6,5],[124.1,12]] },
+  { t: 124.6, end: 128.0, text: '你們眼底的溫柔', keys: [[124.6,0],[126.3,5],[127.7,7]] },
+  { t: 128.4, end: 132.9, text: '在想放棄時給了寄託', keys: [[128.4,0],[130.4,5],[132.5,9]] },
   // Interlude 2
-  { t: 133.7, end: 156.0, isBgm: true, bgmLabel: '🎸 間奏配樂', text: '翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏' },
+  { t: 133.0, end: 155.3, isBgm: true, bgmLabel: '🎸 間奏配樂', text: '翻開畢業紀念膠捲・每一份陪伴都值得永遠珍藏' },
   // Chorus 3
-  { t: 156.1, end: 160.5, text: '過去種種優化的建議 乙放' },
-  { t: 160.9, end: 165.5, text: '木瓜冷笑話和作品分享' },
-  { t: 166.1, end: 170.9, text: '腰果幽默之中 陪我們走過' },
-  { t: 171.3, end: 175.5, text: '栗栗的溫柔 回饋照步調' },
+  { t: 155.4, end: 159.8, text: '過去種種優化的建議 乙放', keys: [[155.4,0],[158.0,9],[158.3,10],[159.5,12]] },
+  { t: 160.2, end: 164.8, text: '木瓜冷笑話和作品分享', keys: [[160.2,0],[162.2,5],[164.5,10]] },
+  { t: 165.4, end: 170.2, text: '腰果幽默之中 陪我們走過', keys: [[165.4,0],[167.5,6],[167.8,7],[169.9,12]] },
+  { t: 170.6, end: 174.8, text: '栗栗的溫柔 回饋照步調', keys: [[170.6,0],[172.5,5],[172.8,6],[174.5,11]] },
   // Chorus 4
-  { t: 176.5, end: 179.0, text: '我在島上漂流' },
-  { t: 179.1, end: 182.4, text: '漂流的盡頭 就是你們的寬容' },
-  { t: 182.7, end: 186.1, text: '你們 眼底的溫柔' },
-  { t: 186.7, end: 191.1, text: '也為我保留心的寄託' },
+  { t: 175.8, end: 178.4, text: '我在島上漂流', keys: [[175.8,0],[177.0,4],[178.1,6]] },
+  { t: 178.5, end: 181.8, text: '漂流的盡頭 就是你們的寬容', keys: [[178.5,0],[179.8,5],[180.0,6],[181.5,13]] },
+  { t: 182.0, end: 185.5, text: '你們 眼底的溫柔', keys: [[182.0,0],[182.9,2],[183.2,3],[185.2,8]] },
+  { t: 186.0, end: 190.4, text: '也為我保留心的寄託', keys: [[186.0,0],[188.0,5],[190.0,9]] },
   // Outro（溫柔慢板收尾）
-  { t: 191.9, end: 196.1, text: '有多少苦痛有你和我' },
-  { t: 196.3, end: 200.9, text: '一起度過 一起承受' },
-  { t: 201.9, end: 206.3, text: '有多少快樂有你和我' },
-  { t: 206.6, end: 211.6, text: '一起享受 一起感動' },
+  { t: 191.2, end: 195.5, text: '有多少苦痛有你和我', keys: [[191.2,0],[193.2,5],[195.1,9]] },
+  { t: 195.7, end: 200.3, text: '一起度過 一起承受', keys: [[195.7,0],[197.7,4],[198.0,5],[199.9,9]] },
+  { t: 201.2, end: 205.6, text: '有多少快樂有你和我', keys: [[201.2,0],[203.2,5],[205.2,9]] },
+  { t: 205.9, end: 210.9, text: '一起享受 一起感動', keys: [[205.9,0],[208.0,4],[208.3,5],[210.4,9]] },
   // Finale
-  { t: 211.9, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂', text: '結營不是終點，我們一定會再次相遇 ✨' }
+  { t: 211.2, end: 229.1, isBgm: true, bgmLabel: '🎶 尾奏配樂', text: '結營不是終點，我們一定會再次相遇 ✨' }
 ];
 
 const DEFAULT_LYRICS_TIMING = LYRICS.map(l => ({ t: l.t, end: l.end }));
@@ -148,7 +148,7 @@ function saveCustomLyricsTiming() {
   } catch {}
 }
 
-let sweepSpeedFactor = parseFloat(localStorage.getItem('notion11_sweep_speed_v2') || '1.22') || 1.22;
+let sweepSpeedFactor = parseFloat(localStorage.getItem('notion11_sweep_speed_v3') || '1.0') || 1.0;
 
 // 3. 清爽 MV 分鏡（無多餘人物氣泡）
 const SCENES = [
@@ -829,9 +829,31 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 全程 60FPS 絲滑連續推進，並支援全域光掃速度倍率與單句快慢微調
-  const lineDur = Math.max(0.4, (cur.end - cur.t) / sweepSpeedFactor);
-  const ratio = Math.min(1, Math.max(0, (t - cur.t) / lineDur));
+  // 分段線性關鍵影格插值：嚴格依歌詞內容快慢自動加速、放慢與氣口停頓，一字不落對齊歌聲！
+  const totalChars = Math.max(1, Array.from(cur.text).length);
+  let ratio = 0;
+  if (cur.keys && cur.keys.length >= 2) {
+    const tAdj = cur.t + (t - cur.t) * sweepSpeedFactor;
+    if (tAdj <= cur.keys[0][0]) {
+      ratio = cur.keys[0][1] / totalChars;
+    } else if (tAdj >= cur.keys[cur.keys.length - 1][0]) {
+      ratio = cur.keys[cur.keys.length - 1][1] / totalChars;
+    } else {
+      for (let k = 0; k < cur.keys.length - 1; k++) {
+        const [t0, c0] = cur.keys[k];
+        const [t1, c1] = cur.keys[k + 1];
+        if (tAdj >= t0 && tAdj <= t1) {
+          const frac = (tAdj - t0) / Math.max(0.05, t1 - t0);
+          ratio = (c0 + frac * (c1 - c0)) / totalChars;
+          break;
+        }
+      }
+    }
+  } else {
+    const lineDur = Math.max(0.4, (cur.end - cur.t) / sweepSpeedFactor);
+    ratio = Math.min(1, Math.max(0, (t - cur.t) / lineDur));
+  }
+  ratio = Math.min(1, Math.max(0, ratio));
   const pctStr = `${(ratio * 100).toFixed(2)}%`;
   if (lyricWrap) {
     lyricWrap.style.setProperty('--pct', pctStr);
@@ -840,12 +862,24 @@ function updateSync(now = performance.now()) {
   if (lyricFill) lyricFill.style.setProperty('--pct', pctStr);
 }
 
-// Canvas 固定視覺背景（不自動輪播變色；如需更換季節可由右下角手動點選）
+// Canvas 固定視覺背景：自動偵測目前「台北時間」的月份並套用對應季節（也可由右下角手動切換）
 const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
-let currentSeason = 'spring';
+function getTaipeiSeason() {
+  try {
+    const monthStr = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', month: 'numeric' }).format(new Date());
+    const m = parseInt(monthStr, 10);
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter'; // 12、1、2 月為冬季
+  } catch {
+    return 'winter';
+  }
+}
+let currentSeason = getTaipeiSeason();
 
 function applySeason(season) {
-  currentSeason = SEASON_ORDER.includes(season) ? season : 'spring';
+  currentSeason = SEASON_ORDER.includes(season) ? season : 'winter';
   document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
   document.body.classList.add(`season-${currentSeason}`);
   document.querySelectorAll('.season-btn[data-season]').forEach(btn => {
@@ -857,7 +891,7 @@ document.querySelectorAll('.season-btn[data-season]').forEach(btn => {
   btn.addEventListener('click', () => applySeason(btn.dataset.season));
 });
 
-applySeason('spring');
+applySeason(currentSeason);
 
 const canvas = document.getElementById('fx-canvas');
 const ctx = canvas.getContext('2d');
@@ -1304,11 +1338,11 @@ function updateOffsetUi() {
 }
 updateOffsetUi();
 
-const SPEED_PRESETS = [1.0, 1.1, 1.22, 1.32, 1.45];
+const SPEED_PRESETS = [0.85, 0.92, 1.0, 1.08, 1.18];
 const btnSpeedToggle = document.getElementById('btn-speed-toggle');
 function updateSpeedUi() {
   if (btnSpeedToggle) btnSpeedToggle.textContent = `⚡ 光掃速度：${sweepSpeedFactor.toFixed(2).replace(/0$/, '')}x`;
-  try { localStorage.setItem('notion11_sweep_speed_v2', String(sweepSpeedFactor)); } catch {}
+  try { localStorage.setItem('notion11_sweep_speed_v3', String(sweepSpeedFactor)); } catch {}
 }
 updateSpeedUi();
 btnSpeedToggle?.addEventListener('click', () => {
