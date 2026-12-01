@@ -649,7 +649,7 @@ const offsetDisplay = document.getElementById('offset-display');
 
 let currentSceneId = -1;
 let currentLyricIdx = -1;
-let lyricOffset = parseFloat(localStorage.getItem('notion11_lyric_offset') || '0.2') || 0.2;
+let lyricOffset = parseFloat(localStorage.getItem('notion11_lyric_offset_v2') || '0.0') || 0.0;
 let spinTick = 0;
 
 // 60FPS 高精度音訊時鐘補間（解決瀏覽器 audio.currentTime 每 200ms 才跳動一次導致快歌卡頓、突然追上的問題）
@@ -760,9 +760,28 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 平滑 60FPS 跑馬燈光掃（背景色＋亮白字體連續推進）
-  const pct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
-  const pctStr = `${pct.toFixed(2)}%`;
+  // 平滑 60FPS 跑馬燈光掃：依照語句氣口分段 (segs) 推進，歌手換氣停頓時光掃會自然暫停等待，不搶跑！
+  const totalLen = Math.max(1, Array.from(cur.text).length);
+  let pct = 0;
+  if (cur.segs && cur.segs.length > 0) {
+    for (const [s0, s1, c0, c1] of cur.segs) {
+      if (t >= s1) {
+        // 已唱完此段，停在段尾等待下一段氣口
+        pct = (c1 / totalLen) * 100;
+      } else if (t >= s0) {
+        // 正在唱此段，依該段真實演唱速度平滑連續推進
+        const segFrac = (t - s0) / Math.max(0.15, s1 - s0);
+        pct = ((c0 + segFrac * (c1 - c0)) / totalLen) * 100;
+        break;
+      } else {
+        // 尚未開口或處於換氣停頓中，保持在前一段結尾不搶跑
+        break;
+      }
+    }
+  } else {
+    pct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
+  }
+  const pctStr = `${Math.min(100, Math.max(0, pct)).toFixed(2)}%`;
   if (lyricWrap) lyricWrap.style.setProperty('--pct', pctStr);
   if (lyricFill) lyricFill.style.setProperty('--pct', pctStr);
 }
@@ -1229,7 +1248,7 @@ seekBar?.addEventListener('input', () => { audio.currentTime = parseFloat(seekBa
 
 function updateOffsetUi() {
   if (offsetDisplay) offsetDisplay.textContent = `同步: ${lyricOffset >= 0 ? '+' : ''}${lyricOffset.toFixed(1)}s`;
-  try { localStorage.setItem('notion11_lyric_offset', String(lyricOffset)); } catch {}
+  try { localStorage.setItem('notion11_lyric_offset_v2', String(lyricOffset)); } catch {}
 }
 updateOffsetUi();
 
