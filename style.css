@@ -275,19 +275,27 @@ body.season-winter #bg-gradient {
   justify-content: center;
   gap: 20px;
   min-height: 120px;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
-/* 角色與多方向動態 */
+#visual-arena.fading {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+/* 角色與多方向動態（GPU 加速平滑渲染） */
 .char-actor {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  animation: actorIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: actorIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  will-change: transform, opacity;
 }
 
 @keyframes actorIn {
-  0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+  0% { opacity: 0; transform: scale(0.9) translateY(14px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
@@ -295,7 +303,9 @@ body.season-winter #bg-gradient {
   width: clamp(110px, 18vh, 172px);
   height: clamp(110px, 18vh, 172px);
   object-fit: contain;
-  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.5)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .motion-slash img { animation: motionSlash 3.2s ease-in-out infinite; }

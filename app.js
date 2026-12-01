@@ -55,6 +55,26 @@ const CHARACTERS = [
 ];
 const CHAR_MAP = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
+// 預先將所有 48 張角色圖與特寫解碼進記憶體，避免切換角度與分鏡時卡頓閃爍
+const PRELOADED_IMGS = [];
+function preloadAllCharacterSprites() {
+  CHARACTERS.forEach(c => {
+    c.poses.forEach(src => {
+      const im = new Image();
+      im.src = src;
+      if (im.decode) im.decode().catch(() => {});
+      PRELOADED_IMGS.push(im);
+    });
+    if (c.special) {
+      const sp = new Image();
+      sp.src = c.special;
+      if (sp.decode) sp.decode().catch(() => {});
+      PRELOADED_IMGS.push(sp);
+    }
+  });
+}
+preloadAllCharacterSprites();
+
 // 2. 完整歌詞時間軸（逐詞分段精準對拍；isBgm: true 標註為純配樂／旁白，與歌詞明顯區隔）
 const LYRICS = [
   { t: 0.0,   end: 10.7,  isBgm: true, bgmLabel: '🎸 前奏配樂', text: '2026.10.22 — 2026.12.01・第十一屆 Notion 訓練營' },
@@ -688,15 +708,29 @@ function fmtTime(sec) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
+let sceneSwapTimer = null;
 function renderScene(scene) {
   if (currentSceneId === scene.id) return;
+  const isFirst = currentSceneId === -1;
   currentSceneId = scene.id;
-  sceneNum.textContent = scene.num;
-  sceneTitle.textContent = scene.title;
-  calloutRole.textContent = scene.role;
-  calloutName.textContent = scene.name;
-  visualArena.innerHTML = scene.render();
-  if (scene.id === 4 || scene.id === 9 || scene.id === 10) burstConfetti(70);
+
+  const applyContent = () => {
+    sceneNum.textContent = scene.num;
+    sceneTitle.textContent = scene.title;
+    calloutRole.textContent = scene.role;
+    calloutName.textContent = scene.name;
+    visualArena.innerHTML = scene.render();
+    visualArena.classList.remove('fading');
+    if (scene.id === 4 || scene.id === 9 || scene.id === 10) burstConfetti(55);
+  };
+
+  if (sceneSwapTimer) clearTimeout(sceneSwapTimer);
+  if (isFirst) {
+    applyContent();
+  } else {
+    visualArena.classList.add('fading');
+    sceneSwapTimer = setTimeout(applyContent, 240);
+  }
 }
 
 setInterval(() => {
@@ -705,14 +739,17 @@ setInterval(() => {
   document.querySelectorAll('.spin-actor').forEach((img, idx) => {
     const c = CHAR_MAP[img.dataset.char];
     if (!c) return;
-    img.src = c.poses[c.poseSeq[(spinTick + idx) % c.poseSeq.length]];
+    const nextSrc = c.poses[c.poseSeq[(spinTick + idx) % c.poseSeq.length]];
+    if (img.getAttribute('src') !== nextSrc) img.src = nextSrc;
   });
   document.querySelectorAll('.gallery-spin').forEach(img => {
     const c = CHAR_MAP[img.dataset.char];
     if (c) img.src = c.poses[spinTick % 8];
   });
-}, 340);
+}, 420);
 
+let lastFmtCurrent = '';
+let lastFmtTotal = '';
 function updateSync(now = performance.now()) {
   if (IS_MOBILE_MODE) return;
   const rawT = getSmoothAudioTime(now);
@@ -722,9 +759,11 @@ function updateSync(now = performance.now()) {
   if (!audio.paused) applyAutoVolume(rawT, dur);
 
   seekBar.max = dur;
-  seekBar.value = rawT;
-  timeCurrent.textContent = fmtTime(rawT);
-  timeTotal.textContent = fmtTime(dur);
+  if (document.activeElement !== seekBar) seekBar.value = rawT;
+  const curStr = fmtTime(rawT);
+  if (curStr !== lastFmtCurrent) { lastFmtCurrent = curStr; timeCurrent.textContent = curStr; }
+  const totStr = fmtTime(dur);
+  if (totStr !== lastFmtTotal) { lastFmtTotal = totStr; timeTotal.textContent = totStr; }
 
   let activeScene = SCENES[0];
   for (let i = SCENES.length - 1; i >= 0; i--) {
@@ -821,7 +860,7 @@ let W = (canvas.width = window.innerWidth);
 let H = (canvas.height = window.innerHeight);
 window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-const natureParticles = Array.from({ length: 56 }, () => ({
+const natureParticles = Array.from({ length: 34 }, () => ({
   x: Math.random() * W,
   y: Math.random() * H,
   size: 4 + Math.random() * 6,
@@ -896,18 +935,17 @@ function drawCanvas(now) {
       ctx.fill();
       ctx.restore();
     } else if (currentSeason === 'summer') {
-      // 🌊 夏・柔和海風螢火蟲與星光微點
+      // 🌊 夏・柔和海風螢火蟲與星光微點（輕量高效渲染，不卡頓）
       p.y -= p.vy * 0.35;
       p.x += Math.sin(now * 0.0015 + p.phase) * 0.7;
       if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
       const pulse = 0.55 + 0.45 * Math.sin(now * 0.003 + p.phase);
-      const r = p.size * 0.7;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
-      g.addColorStop(0, p.tint > 0.5 ? `rgba(153, 246, 228, ${p.alpha * pulse})` : `rgba(186, 230, 253, ${p.alpha * pulse})`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
+      const r = p.size * 0.62;
+      ctx.fillStyle = p.tint > 0.5
+        ? `rgba(153, 246, 228, ${p.alpha * pulse})`
+        : `rgba(186, 230, 253, ${p.alpha * pulse})`;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
       ctx.fill();
     } else if (currentSeason === 'autumn') {
       // 🍁 秋・溫柔楓紅落葉旋落
@@ -929,17 +967,13 @@ function drawCanvas(now) {
       ctx.fill();
       ctx.restore();
     } else {
-      // ❄️ 冬・靜謐柔和初雪緩慢飄落
+      // ❄️ 冬・靜謐柔和初雪緩慢飄落（輕量高效渲染）
       p.y += p.vy * 0.62;
       p.x += Math.sin(now * 0.001 + p.phase) * 0.6;
       if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
-      const r = p.size * 0.48;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
-      g.addColorStop(0, `rgba(240, 249, 255, ${p.alpha})`);
-      g.addColorStop(1, 'rgba(240, 249, 255, 0)');
-      ctx.fillStyle = g;
+      ctx.fillStyle = `rgba(240, 249, 255, ${p.alpha})`;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
       ctx.fill();
     }
   });
@@ -1425,10 +1459,11 @@ function autoScrollWallColumns(now) {
       return;
     }
     let pos = colScrollPos.has(vp) ? colScrollPos.get(vp) : vp.scrollTop;
-    pos += dt * 26; // 每秒平滑往上爬 26px
+    pos += dt * 24; // 每秒平滑往上爬 24px
     if (pos >= maxScroll) pos = 0;
     colScrollPos.set(vp, pos);
-    vp.scrollTop = pos;
+    const rounded = Math.round(pos);
+    if (vp.scrollTop !== rounded) vp.scrollTop = rounded;
   });
 }
 
