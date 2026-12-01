@@ -25,7 +25,7 @@
       <button class="mini-btn" id="btn-roster">👥 報到名單 (<span id="top-roster-cnt">0</span>)</button>
       <button class="mini-btn" id="btn-write">✍️ 現場留言</button>
       <button class="mini-btn" id="btn-edit-member" title="輸入錯誤可從這裡找自己的名字更改">✏️ 更改名字</button>
-      <button class="mini-btn" id="btn-manage" title="切換不同檔位或自由刪減名單與留言">🗂️ 檔位與刪減</button>
+      <button class="mini-btn" id="btn-manage" title="自由刪減報到名單與留言">🗂️ 刪減管理</button>
       <button class="mini-btn" id="btn-gallery">✨ 角色八視角館</button>
       <button class="mini-btn" id="btn-lyrics">🎤 歌詞</button>
       <button class="mini-btn" id="btn-fireworks">🎉 撒花</button>
@@ -125,7 +125,6 @@
         <button class="mini-btn" id="btn-auto-vol" title="開啟後會在開頭與結尾自動淡入淡出">🎚️ 自動調音量：關</button>
         <button class="mini-btn" id="btn-offset-minus">歌詞 -0.2s</button>
         <button class="mini-btn" id="btn-offset-plus">歌詞 +0.2s</button>
-        <button class="mini-btn" id="btn-speed-toggle" title="調整跑馬燈光掃速度配合歌詞快慢">⚡ 光掃速度：1.0x</button>
         <span class="time-label" id="offset-display" style="min-width:auto;font-size:0.78rem;">同步: 0.0s</span>
       </div>
       <div class="ctrl-group">
@@ -209,7 +208,6 @@
           <div id="intro-qr-status" style="font-size:0.72rem;color:#fca5a5;line-height:1.4;"></div>
           <input type="text" class="form-input" id="intro-qr-url" placeholder="貼上公開網址 (如 https://xxx.netlify.app)" style="padding:6px 10px;font-size:0.76rem;" />
           <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-            <button type="button" class="mini-btn accent" id="btn-intro-update-qr">🔄 更新 QR</button>
             <button type="button" class="mini-btn" id="btn-intro-test-mobile">📱 測試掃碼頁</button>
           </div>
         </div>
@@ -326,19 +324,13 @@
     </div>
   </div>
 
-  <!-- 彈窗 4：完整歌詞導覽與單句快慢／起點精準對拍 -->
+  <!-- 彈窗 4：完整歌詞導覽（純淨時間與歌詞，點擊跳轉） -->
   <div class="modal-backdrop" id="modal-lyrics">
-    <div class="modal-card" style="max-width:860px;">
+    <div class="modal-card">
       <div class="modal-header">
-        <h2>🎤 《我在島上漂流》歌詞導覽 ＆ 單句對拍速度微調</h2>
-        <div style="display:flex;gap:8px;">
-          <button class="mini-btn" id="btn-reset-lyrics-timing">↺ 還原預設秒數</button>
-          <button class="mini-btn" data-close="modal-lyrics">✕ 關閉</button>
-        </div>
+        <h2>🎤 《我在島上漂流》完整歌詞導覽（點擊跳轉）</h2>
+        <button class="mini-btn" data-close="modal-lyrics">✕ 關閉</button>
       </div>
-      <p style="font-size:0.84rem;color:#bae6fd;margin-bottom:10px;">
-        點歌詞文字可跳轉播放；點右側 <strong>「🎯 對齊現在」</strong> 可把該句起點鎖在目前歌聲秒數，點 <strong>「快 / 慢」</strong> 可控制該句跑馬燈快慢速度（自動儲存）。
-      </p>
       <div class="lyrics-list" id="lyrics-list"></div>
     </div>
   </div>
@@ -408,30 +400,20 @@
     </div>
   </div>
 
-  <!-- 彈窗 7：檔位切換與自由刪減管理 -->
+  <!-- 彈窗 7：自由刪減管理 -->
   <div class="modal-backdrop" id="modal-manage">
     <div class="modal-card" style="max-width:740px;">
       <div class="modal-header">
-        <h2>🗂️ 場次檔位切換 ＆ 自由刪減管理</h2>
+        <h2>🗂️ 報到名單 ＆ 留言自由刪減管理</h2>
         <button class="mini-btn" data-close="modal-manage">✕ 關閉</button>
       </div>
       <div class="form-field">
-        <label class="form-label">1. 選擇場次檔位（不同檔位資料完全獨立，QR Code 會自動跟著切換）</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-wall">檔位 1：預設主場</button>
-          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-slot2">檔位 2：全新正式場</button>
-          <button type="button" class="mini-btn slot-btn" data-slot="notion11-grad-20261201-slot3">檔位 3：彩排測試場</button>
-        </div>
-        <div style="font-size:0.78rem;color:#7dd3fc;">目前檔位代碼：<strong id="manage-current-slot"></strong></div>
-      </div>
-
-      <div class="form-field" style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">
-        <label class="form-label">2. 自由刪減「已報到人員」（點 ✕ 立即移除並同步）</label>
+        <label class="form-label">1. 自由刪減「已報到人員」（點 ✕ 立即移除並同步）</label>
         <div id="manage-members-list" style="max-height:140px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:rgba(255,255,255,0.04);border-radius:10px;"></div>
       </div>
 
       <div class="form-field" style="border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;">
-        <label class="form-label">3. 自由刪減「四直欄留言」（點 ✕ 立即移除並同步，重新整理也不會再出現）</label>
+        <label class="form-label">2. 自由刪減「四直欄留言」（點 ✕ 立即移除並同步，重新整理也不會再出現）</label>
         <div id="manage-msgs-list" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:rgba(255,255,255,0.04);border-radius:10px;"></div>
       </div>
     </div>
