@@ -827,17 +827,37 @@ body.season-winter #bg-gradient {
   font-family: monospace;
 }
 
-/* 開場封面覆蓋層（維持沉穩黑色為主） */
+/* 開場封面覆蓋層（深邃夜色＋周圍若隱若現的畢業校園樹木剪影） */
 #intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: #050914;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(125, 211, 252, 0.11), transparent 58%),
+    radial-gradient(ellipse at 12% 88%, rgba(56, 189, 248, 0.08), transparent 45%),
+    radial-gradient(ellipse at 88% 88%, rgba(244, 182, 205, 0.08), transparent 45%),
+    #050914;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   transition: opacity 0.7s ease, visibility 0.7s ease;
+  overflow: hidden;
+}
+
+.intro-campus-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.34;
+}
+
+#intro-overlay .intro-box {
+  position: relative;
+  z-index: 2;
 }
 #intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -924,7 +944,22 @@ body.season-winter #bg-gradient {
 .intro-avatars { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-bottom: 14px; }
 .intro-avatars img { width: 78px; height: 78px; object-fit: contain; }
 .intro-kicker { display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; font-size: 0.8rem; font-weight: 800; margin-bottom: 10px; }
-.intro-title { font-family: var(--font-serif); font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 900; background: linear-gradient(120deg, #fff 0%, #38bdf8 48%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+.intro-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 3.1vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  background: linear-gradient(120deg, #ffffff 0%, #bae6fd 52%, #fde68a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+}
+
+.intro-title-icon {
+  -webkit-text-fill-color: initial;
+  margin-right: 6px;
+}
 .intro-sub { font-size: 0.96rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 20px; }
 .intro-cta { padding: 14px 36px; border-radius: 999px; border: none; background: linear-gradient(135deg, #38bdf8, #fbbf24); color: #051024; font-size: 1.06rem; font-weight: 900; cursor: pointer; box-shadow: 0 10px 30px rgba(56, 189, 248, 0.45); font-family: var(--font-sans); }
 
