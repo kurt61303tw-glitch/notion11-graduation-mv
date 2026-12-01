@@ -159,9 +159,15 @@
         </div>
 
         <div class="intro-checkin-panel">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-weight:900;font-size:0.92rem;color:#7dd3fc;">👥 即時掃碼報到・已登入成員一覽</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-weight:900;font-size:0.92rem;color:#7dd3fc;">👥 即時掃碼報到・已登入成員一覽（點名字可直接留言）</span>
             <span class="sync-pill" id="intro-total-online">總計 0 人已報到</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="intro-quick-user" class="form-input" style="flex:1;min-width:180px;padding:6px 10px;font-size:0.8rem;background:#0a1633;">
+              <option value="">⚡ 已登入過？選擇之前的名稱快速留言…</option>
+            </select>
+            <button type="button" class="mini-btn accent" id="btn-intro-quick-msg">✍️ 用此名稱留言</button>
           </div>
           <div class="intro-roster-grid">
             <div class="roster-card">
@@ -222,6 +228,12 @@
       <div class="modal-header">
         <h2>✍️ 同步留言到大螢幕四直欄</h2>
         <button class="mini-btn" data-close="modal-write">✕ 關閉</button>
+      </div>
+      <div class="form-field">
+        <label class="form-label">⚡ 快速選擇之前登入過的名稱（選填）</label>
+        <select id="desk-quick-user" class="form-input" style="padding:8px 10px;font-size:0.86rem;background:#0a1633;">
+          <option value="">— 直接從已報到名單選擇 —</option>
+        </select>
       </div>
       <div class="form-field">
         <label class="form-label">1. 請輸入你的「姓名」與「學號」（只要有輸入數字就給過）</label>
@@ -370,6 +382,12 @@
       <div style="text-align:center;margin-bottom:14px;">
         <h2 style="font-size:1.3rem;">第 11 屆 Notion 訓練營畢業典禮</h2>
         <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">送出後即時同步登上大螢幕，由下往上爬升！</p>
+      </div>
+      <div class="form-field">
+        <label class="form-label">⚡ 已登入過？直接選之前的名稱</label>
+        <select id="mob-quick-user" class="form-input" style="padding:8px 10px;font-size:0.86rem;background:#0a1633;">
+          <option value="">— 點此選擇之前報到過的名稱 —</option>
+        </select>
       </div>
       <div class="form-field">
         <label class="form-label">1. 請輸入你的「姓名」與「學號」（只要有數字就過）</label>

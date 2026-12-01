@@ -355,6 +355,78 @@ function renderWallColumns(freshId = null) {
   if (topCntEl) topCntEl.textContent = String(totalOnline);
   const modalTotalEl = document.getElementById('modal-roster-total');
   if (modalTotalEl) modalTotalEl.textContent = `總計 ${totalOnline} 人`;
+
+  refreshQuickUserSelectors();
+}
+
+function splitNameAndId(fullName) {
+  const s = String(fullName || '').trim();
+  if (s.includes('#')) {
+    const idx = s.lastIndexOf('#');
+    return { name: s.slice(0, idx), id: s.slice(idx + 1) };
+  }
+  return { name: '', id: s };
+}
+
+function saveLastUser(team, fullName) {
+  try {
+    localStorage.setItem('notion11_last_user', JSON.stringify({ team, fullName }));
+  } catch {}
+}
+
+function fillFormWithUser(prefix, team, fullName) {
+  const { name, id } = splitNameAndId(fullName);
+  const nameEl = document.getElementById(`${prefix}-name`);
+  const idEl = document.getElementById(`${prefix}-id`);
+  if (nameEl) nameEl.value = name;
+  if (idEl) idEl.value = id;
+  const grid = document.getElementById(`${prefix}-team-grid`);
+  if (grid) {
+    grid.querySelectorAll('.team-opt').forEach(btn => {
+      if (btn.dataset.team === team) btn.click();
+    });
+  }
+}
+
+function refreshQuickUserSelectors() {
+  const teamShort = { team1: '一隊', team2: '二隊', team3: '三隊', faculty: '教學團' };
+  const all = [];
+  ['team1', 'team2', 'team3', 'faculty'].forEach(team => {
+    (checkedInMembers[team] || []).forEach(name => all.push({ team, name }));
+  });
+
+  const optsHtml = all.map(it =>
+    `<option value="${escapeHtml(it.team)}|${escapeHtml(it.name)}">[${teamShort[it.team]}] ${escapeHtml(it.name)}</option>`
+  ).join('');
+
+  const map = [
+    ['intro-quick-user', '⚡ 已登入過？選擇之前的名稱快速留言…'],
+    ['desk-quick-user', '— 直接從已報到名單選擇 —'],
+    ['mob-quick-user', '— 點此選擇之前報到過的名稱 —']
+  ];
+  map.forEach(([id, placeholder]) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = `<option value="">${placeholder}</option>${optsHtml}`;
+    if (prev) sel.value = prev;
+  });
+
+  // 讓大廳已報到名字標籤可直接點擊帶入留言
+  ['team1', 'team2', 'team3', 'faculty'].forEach(team => {
+    const wrap = document.getElementById(`intro-members-${team}`);
+    if (!wrap) return;
+    wrap.querySelectorAll('.member-pill').forEach(pill => {
+      pill.style.cursor = 'pointer';
+      pill.title = '點我直接用此名稱留言';
+      pill.onclick = () => {
+        const clean = pill.textContent.replace(/^●\s*/, '').trim();
+        fillFormWithUser('desk', team, clean);
+        saveLastUser(team, clean);
+        document.getElementById('modal-write').classList.add('open');
+      };
+    });
+  });
 }
 
 function formatNameAndId(rawName, rawId) {
@@ -783,6 +855,32 @@ const getDeskTeam = bindTeamRadio('desk-team-grid');
 const getMobTeam = bindTeamRadio('mob-team-grid');
 const getEditTeam = bindTeamRadio('edit-team-grid');
 
+// 大廳、電腦端、手機端快速選擇之前登入過的名稱
+document.getElementById('btn-intro-quick-msg')?.addEventListener('click', () => {
+  const val = document.getElementById('intro-quick-user')?.value || '';
+  if (!val) {
+    alert('請先從下拉選單選擇一個已報到的名稱，或直接點右側名單上的名字喔！');
+    return;
+  }
+  const [team, ...rest] = val.split('|');
+  const fullName = rest.join('|');
+  fillFormWithUser('desk', team, fullName);
+  saveLastUser(team, fullName);
+  document.getElementById('modal-write').classList.add('open');
+});
+
+document.getElementById('desk-quick-user')?.addEventListener('change', e => {
+  if (!e.target.value) return;
+  const [team, ...rest] = e.target.value.split('|');
+  fillFormWithUser('desk', team, rest.join('|'));
+});
+
+document.getElementById('mob-quick-user')?.addEventListener('change', e => {
+  if (!e.target.value) return;
+  const [team, ...rest] = e.target.value.split('|');
+  fillFormWithUser('mob', team, rest.join('|'));
+});
+
 // 電腦端送出留言
 document.getElementById('btn-desk-submit')?.addEventListener('click', async () => {
   const nameEl = document.getElementById('desk-name');
@@ -793,7 +891,9 @@ document.getElementById('btn-desk-submit')?.addEventListener('click', async () =
     alert('請確認學號有輸入數字（例如：000），並填寫留言內容喔！');
     return;
   }
-  await publishMessage(getDeskTeam(), fullName, msgEl.value);
+  const chosenTeam = getDeskTeam();
+  saveLastUser(chosenTeam, fullName);
+  await publishMessage(chosenTeam, fullName, msgEl.value);
   msgEl.value = '';
   document.getElementById('modal-write').classList.remove('open');
 });
@@ -809,9 +909,11 @@ document.getElementById('btn-mob-checkin')?.addEventListener('click', async () =
     fb.textContent = '請至少在學號欄位輸入數字（例如：000）喔！';
     return;
   }
+  const chosenTeam = getMobTeam();
+  saveLastUser(chosenTeam, fullName);
   fb.style.color = '#7dd3fc';
   fb.textContent = '報到登入中…';
-  await publishEvent(getMobTeam(), fullName, '', 'checkin');
+  await publishEvent(chosenTeam, fullName, '', 'checkin');
   fb.style.color = '#6ee7b7';
   fb.textContent = `✅ 報到成功！「${fullName}」已顯示在大螢幕名單中（若打錯可從右上角更改）`;
 });
@@ -827,9 +929,11 @@ document.getElementById('btn-mob-submit')?.addEventListener('click', async () =>
     fb.textContent = '請確認學號有輸入數字（例如：000），並填寫想說的話喔！';
     return;
   }
+  const chosenTeam = getMobTeam();
+  saveLastUser(chosenTeam, fullName);
   fb.style.color = '#7dd3fc';
   fb.textContent = '傳送同步中…';
-  await publishMessage(getMobTeam(), fullName, msgEl.value);
+  await publishMessage(chosenTeam, fullName, msgEl.value);
   msgEl.value = '';
   fb.style.color = '#6ee7b7';
   fb.textContent = '✅ 已同步登上大螢幕對應直欄！你可以繼續再留一則喔～';
@@ -1145,6 +1249,12 @@ function autoScrollWallColumns(now) {
 loadStoredMessages();
 renderWallColumns();
 connectCloudSync();
+try {
+  const last = JSON.parse(localStorage.getItem('notion11_last_user') || 'null');
+  if (last && last.fullName) {
+    fillFormWithUser(IS_MOBILE_MODE ? 'mob' : 'desk', last.team, last.fullName);
+  }
+} catch {}
 if (!IS_MOBILE_MODE) {
   updateQrDisplay();
   renderScene(SCENES[0]);
