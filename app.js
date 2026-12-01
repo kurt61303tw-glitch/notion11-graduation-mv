@@ -652,6 +652,8 @@ let currentSceneId = -1;
 let currentLyricIdx = -1;
 let lyricOffset = parseFloat(localStorage.getItem('notion11_lyric_offset_v2') || '0.0') || 0.0;
 let spinTick = 0;
+let displayedLyricPct = 0;
+let lastLyricFrameNow = performance.now();
 
 // 60FPS 高精度音訊時鐘補間（解決瀏覽器 audio.currentTime 每 200ms 才跳動一次導致快歌卡頓、突然追上的問題）
 let syncAnchorAudioT = 0;
@@ -737,8 +739,12 @@ function updateSync(now = performance.now()) {
   const cur = LYRICS[idx];
   const nxt = LYRICS[idx + 1];
   const lyricWrap = document.querySelector('.lyric-line-main');
+  const dtLyric = Math.min(0.05, Math.max(0.001, (now - lastLyricFrameNow) / 1000));
+  lastLyricFrameNow = now;
+
   if (idx !== currentLyricIdx) {
     currentLyricIdx = idx;
+    displayedLyricPct = 0;
     if (cur.isBgm) {
       if (lyricWrap) {
         lyricWrap.style.background = 'transparent';
@@ -761,28 +767,31 @@ function updateSync(now = performance.now()) {
 
   if (cur.isBgm) return;
 
-  // 平滑 60FPS 跑馬燈光掃：依照語句氣口分段 (segs) 推進，歌手換氣停頓時光掃會自然暫停等待，不搶跑！
+  // 平滑 60FPS 跑馬燈光掃：加入柔和加減速曲線 (Sine Ease) 與阻尼平滑，讓換氣停頓像呼吸般自然緩衝不生硬！
   const totalLen = Math.max(1, Array.from(cur.text).length);
-  let pct = 0;
+  let targetPct = 0;
   if (cur.segs && cur.segs.length > 0) {
     for (const [s0, s1, c0, c1] of cur.segs) {
       if (t >= s1) {
-        // 已唱完此段，停在段尾等待下一段氣口
-        pct = (c1 / totalLen) * 100;
+        targetPct = (c1 / totalLen) * 100;
       } else if (t >= s0) {
-        // 正在唱此段，依該段真實演唱速度平滑連續推進
-        const segFrac = (t - s0) / Math.max(0.15, s1 - s0);
-        pct = ((c0 + segFrac * (c1 - c0)) / totalLen) * 100;
+        const linear = Math.min(1, Math.max(0, (t - s0) / Math.max(0.15, s1 - s0)));
+        const sineEase = 0.5 - 0.5 * Math.cos(Math.PI * linear);
+        const smoothFrac = linear * 0.52 + sineEase * 0.48;
+        targetPct = ((c0 + smoothFrac * (c1 - c0)) / totalLen) * 100;
         break;
       } else {
-        // 尚未開口或處於換氣停頓中，保持在前一段結尾不搶跑
         break;
       }
     }
   } else {
-    pct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
+    targetPct = Math.min(100, Math.max(0, ((t - cur.t) / Math.max(0.4, cur.end - cur.t)) * 100));
   }
-  const pctStr = `${Math.min(100, Math.max(0, pct)).toFixed(2)}%`;
+
+  // 柔和阻尼跟隨：停頓前自然減速、再啟動時滑順加速
+  const lerpAlpha = Math.min(1, dtLyric * 14);
+  displayedLyricPct += (targetPct - displayedLyricPct) * lerpAlpha;
+  const pctStr = `${Math.min(100, Math.max(0, displayedLyricPct)).toFixed(2)}%`;
   if (lyricWrap) lyricWrap.style.setProperty('--pct', pctStr);
   if (lyricFill) lyricFill.style.setProperty('--pct', pctStr);
 }
