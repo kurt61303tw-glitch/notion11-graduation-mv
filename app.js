@@ -249,6 +249,26 @@ function saveMessagesToLocal() {
   } catch {}
 }
 
+function getTaipeiDateTime() {
+  try {
+    const parts = new Intl.DateTimeFormat('zh-TW', {
+      timeZone: 'Asia/Taipei',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(new Date());
+    const get = t => parts.find(p => p.type === t)?.value || '';
+    return `${get('year')}/${get('month')}/${get('day')} ${get('hour')}:${get('minute')}`;
+  } catch {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+}
+
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
 }
@@ -405,7 +425,7 @@ function addIncomingMessage(msg, isFresh = true) {
     team,
     name: String(msg.name).slice(0, 24),
     text: String(msg.text).slice(0, 160),
-    time: msg.time || new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+    time: msg.time || getTaipeiDateTime()
   });
   saveMessagesToLocal();
   renderWallColumns(isFresh ? id : null);
@@ -428,7 +448,7 @@ async function publishEvent(team, name, text = '', type = 'msg') {
     team,
     name: name.trim(),
     text: text.trim(),
-    time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+    time: getTaipeiDateTime()
   };
 
   addIncomingMessage(payload, true);
